@@ -39,17 +39,19 @@ kesişmez; kaynak dönem hedefin doğrulama/test döneminden önce biter.
 pip install -r requirements.txt
 ```
 
-Colab'da not defterlerinin ilk hücresi depoyu klonlar, bağımlılıkları kurar ve `data/` klasörünü
-Google Drive'a bağlar. Veri ve model ağırlıkları depoya konmaz (`.gitignore`).
+Colab'da (T4 GPU) her not defterinin ilk hücresi depoyu klonlar, bağımlılıkları kurar ve `data/`,
+`results/`, `checkpoints/` klasörlerini Google Drive'daki `MyDrive/FET312/` altına bağlar; böylece
+oturum kapansa da veri ve sonuçlar kalır. Depo gizliyse Colab'ın Gizli anahtarlar (🔑) bölümüne
+`GITHUB_TOKEN` eklenir. Veri ve model ağırlıkları depoya konmaz (`.gitignore`).
 
 ## Yeniden üretme (sırasıyla)
 
-| Not defteri | Ne yapar | Komutlar |
-|---|---|---|
-| `notebooks/…_FET312_1.ipynb` | İndirme, ızgara, bölünme, veri keşfi | `python -m src.download` · `python -m src.build_grid` · `python -m src.data` |
-| `notebooks/…_FET312_2.ipynb` | Temel modeller, A için arama + 3 tohum, MLP, U-Net | `python -m src.evaluate --split val` · `python -m src.train --stage A` |
-| `notebooks/…_FET312_3.ipynb` | Ön eğitim, B1/B2, veri miktarı deneyi, öğrenme eğrileri | `python -m src.train --stage pretrain` · `--stage B` · `python -m src.plots curves` |
-| `notebooks/…_FET312_4.ipynb` | Test kümesi (bir kez), hata analizi | `python -m src.evaluate --split test --final` · `python -m src.plots errors B2` |
+| Not defteri | Ne yapar | Komutlar | Süre (T4) |
+|---|---|---|---|
+| `notebooks/…_FET312_1.ipynb` | İndirme, ızgara, bölünme, veri keşfi | `python -m src.download` · `python -m src.build_grid` · `python -m src.data` | ~15 dk (CPU) |
+| `notebooks/…_FET312_2.ipynb` | Temel modeller, A için arama, A 3 tohum | `python -m src.evaluate --split val` · `bash tools/run_search_A.sh` · `bash tools/run_A_final.sh` | ~4 sa |
+| `notebooks/…_FET312_3.ipynb` | Ön eğitim, B1/B2, MLP, U-Net, veri miktarı deneyi, öğrenme eğrileri | `bash tools/run_B.sh` · `bash tools/run_fraction.sh` · `python -m src.plots curves` | ~6 sa |
+| `notebooks/…_FET312_4.ipynb` | Test kümesi (bir kez), hata analizi | `python -m src.evaluate --split test --final` · `python -m src.plots errors B2` | ~10 dk |
 
 Tohumlar 0, 1, 2. Her çalıştırma `results/history/<etiket>_s<tohum>.csv` (epoch başına kayıp/MAE),
 `results/val_runs.csv` (parametre ve eğitilebilir parametre sayısı, süre, doğrulama metrikleri) ve
