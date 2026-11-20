@@ -81,7 +81,7 @@ for r, v in enumerate([
     "Anadolu yakası verisiyle eğitilir",
     "Aynı ConvLSTM, Avrupa yakası verisiyle önceden eğitilir; Anadolu yakasında önce "
     "yalnızca yeni başlık, sonra ince ayar",
-    "Final teslimde eklenecek",
+    "https://github.com/kyaydinoglu/FET312-istanbul-trafik (gizli; öğretim üyesi ortak çalışan olarak eklenecek)",
     "Final teslimde eklenecek",
     DATE,
 ]):
