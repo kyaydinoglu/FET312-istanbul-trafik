@@ -1,0 +1,14 @@
+# Veri ve büyük dosyalar depoya girmez (README'deki talimatlarla yeniden üretilir)
+data/
+checkpoints/
+*.pt
+*.npz
+# Yerel ortam ve ders belgeleri
+.venv/
+_kaynak_yonerge/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+~$*
+results_smoke/
+checkpoints_smoke/

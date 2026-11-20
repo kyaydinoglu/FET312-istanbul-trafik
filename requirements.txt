@@ -1,0 +1,8 @@
+# Python 3.10+ (Colab varsayılanı). PyTorch Colab'da hazır gelir; yerelde https://pytorch.org adresindeki komutla kurun.
+torch>=2.2
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+requests>=2.31
+tqdm>=4.66
+holidays>=0.40
