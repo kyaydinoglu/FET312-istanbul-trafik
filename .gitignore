@@ -13,3 +13,5 @@ __pycache__/
 results_smoke/
 checkpoints_smoke/
 docs/rapor_taslak.*
+_kaggle/
+_colab_sonuclar/
