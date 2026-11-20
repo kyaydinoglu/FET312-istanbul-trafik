@@ -6,7 +6,7 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 
-from .config import HORIZON, IN_STEPS, PROC, RESULTS, SOURCE, SOURCE_SPLITS, SPLITS, TARGET
+from .config import HORIZON, IN_STEPS, MIN_HOUR_OBS, MIN_INPUT_HOURS, PROC, RESULTS, SOURCE, SOURCE_SPLITS, SPLITS, TARGET
 
 try:
     import holidays
@@ -58,12 +58,20 @@ class Normalizer:
 
 
 def window_starts(grid: Grid, start, end):
-    """Hedefin ilk saati t; girdi t-12..t-1, hedef t..t+2. 15 saatin tamamı dönemin içinde olmalı."""
+    """Hedefin ilk saati t; girdi t-12..t-1, hedef t..t+2. 15 saatin tamamı dönemin içinde olmalı.
+
+    Veri kalitesi filtresi (tüm modeller ve temel modeller için aynı): veride bütün şehrin
+    boş olduğu saatler var (ör. Ocak 2024'ün ~yarısı). Hedef saatlerinden biri boşsa ya da
+    girdi saatlerinin MIN_INPUT_HOURS'tan azı doluysa pencere kullanılmaz.
+    """
     inside = grid.period_mask(start, end)
+    obs = np.isfinite(grid.speed[:, grid.cells]).mean(1) >= MIN_HOUR_OBS     # (T,) saat dolu mu
     T = len(grid.times)
     ok = []
     for t in range(IN_STEPS, T - HORIZON + 1):
-        if inside[t - IN_STEPS] and inside[t + HORIZON - 1]:
+        if not (inside[t - IN_STEPS] and inside[t + HORIZON - 1]):
+            continue
+        if obs[t:t + HORIZON].all() and obs[t - IN_STEPS:t].sum() >= MIN_INPUT_HOURS:
             ok.append(t)
     return np.array(ok, dtype=np.int64)
 

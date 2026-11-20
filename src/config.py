@@ -49,6 +49,8 @@ SOURCE_SPLITS = {
 }
 
 MIN_OBS_RATE = 0.5      # eğitim döneminde bu orandan az gözlenen hücre ızgaradan çıkar
+MIN_HOUR_OBS = 0.10     # bir saat, hücrelerin en az %10 kadarı gözlendiyse dolu sayılır
+MIN_INPUT_HOURS = 9     # pencerenin 12 girdi saatinden en az 9 tanesi dolu olmalı
 IN_STEPS = 12           # girdi: son 12 saat
 HORIZON = 3             # çıktı: sonraki 1, 2, 3. saat
 SEASON = 168            # mevsimsel naive: 1 hafta

@@ -5,6 +5,7 @@
 """
 import argparse
 import re
+import time
 
 import pandas as pd
 import requests
@@ -46,14 +47,33 @@ def main():
         if dst.exists() and dst.stat().st_size > 0:
             continue
         tmp = dst.with_suffix(".part")
-        with requests.get(urls[m], stream=True, timeout=120) as r:
-            r.raise_for_status()
-            total = int(r.headers.get("content-length", 0))
-            with open(tmp, "wb") as f, tqdm(total=total, unit="B", unit_scale=True, desc=m) as bar:
-                for chunk in r.iter_content(1 << 20):
-                    f.write(chunk)
-                    bar.update(len(chunk))
+        for attempt in range(6):                  # portal zaman zaman bağlantıyı kesiyor
+            try:
+                fetch(urls[m], tmp, m)
+                break
+            except requests.RequestException as e:
+                print(f"{m}: {e.__class__.__name__}, yeniden deneniyor ({attempt + 1}/6)")
+                time.sleep(10 * (attempt + 1))
+        else:
+            raise SystemExit(f"{m} indirilemedi")
         tmp.rename(dst)
+
+
+def fetch(url, tmp, m):
+    r = requests.get(url, stream=True, timeout=120)   # eski requests sürümleri "with" desteklemez
+    try:
+        r.raise_for_status()
+        total = int(r.headers.get("content-length", 0))
+        done = 0
+        with open(tmp, "wb") as f, tqdm(total=total, unit="B", unit_scale=True, desc=m) as bar:
+            for chunk in r.iter_content(1 << 20):
+                f.write(chunk)
+                done += len(chunk)
+                bar.update(len(chunk))
+        if total and done != total:                   # yarıda kesilen indirme
+            raise requests.ConnectionError(f"eksik indirme: {done}/{total} bayt")
+    finally:
+        r.close()
 
 
 if __name__ == "__main__":
