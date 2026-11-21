@@ -1,0 +1,2 @@
+{"models": ["A", "B1", "B2", "mlp", "unet", "A_f10", "B_f10_2", "A_f25", "B_f25_2"],
+ "not": "Liste doğrulama sonuçlarına göre, test görülmeden yazıldı: öneride tanımlı tüm modeller ve veri miktarı deneyinin A/B2 karşılıkları. Arama çalıştırmaları (Asearch_*) ve B_f*_1 dahil değil."}

@@ -1,0 +1,183 @@
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr3e-4_h16: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.3756286958386106, 'val_loss': 0.2072803434641304, 'val_mae': 5.320542177029403, 'val_rmse': 7.790828622435559, 'lr': 0.0003, 'sec': 27.2}
+{'epoch': 2, 'train_loss': 0.2051675250906337, 'val_loss': 0.1912723064534699, 'val_mae': 4.909516214497454, 'val_rmse': 7.327013468957193, 'lr': 0.0003, 'sec': 26.2}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/proje/src/train.py", line 200, in <module>
+    main()
+    ~~~~^^
+  File "/content/proje/src/train.py", line 162, in main
+    fit(model, tdl, vdl, norm, ff, [{"params": model.parameters(), "lr": cfg.lr}],
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        cfg.epochs, cfg.patience, cfg, log)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/proje/src/train.py", line 85, in fit
+    loss = masked_l1(model(x), y, m)
+                     ~~~~~^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/proje/src/models.py", line 60, in forward
+    s2 = self.cell2(s1[0], s2)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/proje/src/models.py", line 22, in forward
+    i, f, o, g = torch.chunk(self.conv(torch.cat([x, h], 1)), 4, 1)
+                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/conv.py", line 565, in forward
+    return self._conv_forward(input, self.weight, self.bias)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/conv.py", line 560, in _conv_forward
+    return F.conv2d(
+           ~~~~~~~~^
+        input, weight, bias, self.stride, self.padding, self.dilation, self.groups
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+KeyboardInterrupt
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr3e-4_h32: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.3297965286365552, 'val_loss': 0.19579674827559318, 'val_mae': 5.025730869078298, 'val_rmse': 7.409997230673778, 'lr': 0.0003, 'sec': 72.9}
+{'epoch': 2, 'train_loss': 0.1928968800664367, 'val_loss': 0.18110856804059713, 'val_mae': 4.648667179043469, 'val_rmse': 7.02953248750104, 'lr': 0.0003, 'sec': 71.6}
+{'epoch': 3, 'train_loss': 0.17959785777657508, 'val_loss': 0.1636682198355329, 'val_mae': 4.200958212757199, 'val_rmse': 6.492489148025943, 'lr': 0.0003, 'sec': 71.6}
+{'epoch': 4, 'train_loss': 0.1725380625651314, 'val_loss': 0.1626951636060841, 'val_mae': 4.175830534214765, 'val_rmse': 6.408070662764016, 'lr': 0.0003, 'sec': 71.7}
+{'epoch': 5, 'train_loss': 0.16773200287677753, 'val_loss': 0.15300716544520312, 'val_mae': 3.9272579384373763, 'val_rmse': 6.220060526849732, 'lr': 0.0003, 'sec': 71.8}
+{'epoch': 6, 'train_loss': 0.16393763139122852, 'val_loss': 0.1533906776817068, 'val_mae': 3.9372145455592644, 'val_rmse': 6.213603297489445, 'lr': 0.0003, 'sec': 71.8}
+{'epoch': 7, 'train_loss': 0.16127650084431733, 'val_loss': 0.15017104455715174, 'val_mae': 3.8545085574017914, 'val_rmse': 6.112518668145011, 'lr': 0.0003, 'sec': 72.0}
+{'epoch': 8, 'train_loss': 0.15841614874142768, 'val_loss': 0.14954561663447383, 'val_mae': 3.8383886213270215, 'val_rmse': 6.08178295956526, 'lr': 0.0003, 'sec': 71.9}
+{'epoch': 9, 'train_loss': 0.15712699561175156, 'val_loss': 0.14698659287100954, 'val_mae': 3.772780399623629, 'val_rmse': 5.970009041276719, 'lr': 0.0003, 'sec': 72.0}
+{'epoch': 10, 'train_loss': 0.15516801337578323, 'val_loss': 0.14439359458612622, 'val_mae': 3.7060861223845056, 'val_rmse': 5.929776386483753, 'lr': 0.0003, 'sec': 72.1}
+{'epoch': 11, 'train_loss': 0.15439380772631373, 'val_loss': 0.14430720762966606, 'val_mae': 3.703900746778979, 'val_rmse': 5.945227913507345, 'lr': 0.0003, 'sec': 72.1}
+{'epoch': 12, 'train_loss': 0.15296366457505367, 'val_loss': 0.14240274956291363, 'val_mae': 3.6550424468232645, 'val_rmse': 5.868064252303952, 'lr': 0.0003, 'sec': 72.1}
+Asearch_lr3e-4_h32 0 {'mae': 3.655, 'rmse': 5.868, 'mape': 7.957, 'f1': 0.61, 'loss': 0.142}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr3e-4_h64: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.29552418905582, 'val_loss': 0.18878549865618188, 'val_mae': 4.845692985257275, 'val_rmse': 7.217831181110191, 'lr': 0.0003, 'sec': 94.1}
+{'epoch': 2, 'train_loss': 0.18614026802992556, 'val_loss': 0.16991541055120882, 'val_mae': 4.361422314068757, 'val_rmse': 6.765992134904814, 'lr': 0.0003, 'sec': 93.1}
+{'epoch': 3, 'train_loss': 0.17116047000846338, 'val_loss': 0.1543533605101751, 'val_mae': 3.9618278708714243, 'val_rmse': 6.248139725789663, 'lr': 0.0003, 'sec': 93.0}
+{'epoch': 4, 'train_loss': 0.16361252329870957, 'val_loss': 0.15136391548663167, 'val_mae': 3.885049523599779, 'val_rmse': 6.118634170648768, 'lr': 0.0003, 'sec': 92.9}
+{'epoch': 5, 'train_loss': 0.15842877929840388, 'val_loss': 0.14552570625151834, 'val_mae': 3.735125284105607, 'val_rmse': 5.968475505179813, 'lr': 0.0003, 'sec': 93.3}
+{'epoch': 6, 'train_loss': 0.1547181622527296, 'val_loss': 0.14527728540632834, 'val_mae': 3.72889420040648, 'val_rmse': 5.976361841447139, 'lr': 0.0003, 'sec': 93.3}
+{'epoch': 7, 'train_loss': 0.15241472280067378, 'val_loss': 0.14349820876435376, 'val_mae': 3.683073145340901, 'val_rmse': 5.900352019588727, 'lr': 0.0003, 'sec': 93.0}
+{'epoch': 8, 'train_loss': 0.15023378837701598, 'val_loss': 0.1412873482082055, 'val_mae': 3.626351108738305, 'val_rmse': 5.789102003981114, 'lr': 0.0003, 'sec': 93.4}
+{'epoch': 9, 'train_loss': 0.1490926517807622, 'val_loss': 0.13981164556800563, 'val_mae': 3.58860784776815, 'val_rmse': 5.741546620671495, 'lr': 0.0003, 'sec': 93.0}
+{'epoch': 10, 'train_loss': 0.14750344785815092, 'val_loss': 0.13784337218905146, 'val_mae': 3.537937655302732, 'val_rmse': 5.72074321403007, 'lr': 0.0003, 'sec': 93.3}
+{'epoch': 11, 'train_loss': 0.14681627081919116, 'val_loss': 0.137422081971034, 'val_mae': 3.5271167524726077, 'val_rmse': 5.72685549290762, 'lr': 0.0003, 'sec': 92.8}
+{'epoch': 12, 'train_loss': 0.14572216318600498, 'val_loss': 0.13718828661905863, 'val_mae': 3.521220917523024, 'val_rmse': 5.681060375019702, 'lr': 0.0003, 'sec': 93.2}
+Asearch_lr3e-4_h64 0 {'mae': 3.521, 'rmse': 5.681, 'mape': 7.674, 'f1': 0.626, 'loss': 0.137}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr1e-3_h16: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.2792121184318573, 'val_loss': 0.18068174433556866, 'val_mae': 4.637724009639337, 'val_rmse': 6.967676274701657, 'lr': 0.001, 'sec': 29.4}
+{'epoch': 2, 'train_loss': 0.18392971762694937, 'val_loss': 0.1721034901953102, 'val_mae': 4.417633449190003, 'val_rmse': 6.814533297799869, 'lr': 0.001, 'sec': 26.6}
+{'epoch': 3, 'train_loss': 0.17374314789144887, 'val_loss': 0.15832127814260402, 'val_mae': 4.063691037821538, 'val_rmse': 6.3431997084679255, 'lr': 0.001, 'sec': 26.4}
+{'epoch': 4, 'train_loss': 0.16834281089661024, 'val_loss': 0.15939491222204039, 'val_mae': 4.09119498896959, 'val_rmse': 6.29099585871328, 'lr': 0.001, 'sec': 27.2}
+{'epoch': 5, 'train_loss': 0.16464965971990933, 'val_loss': 0.15072559386309628, 'val_mae': 3.868690578307761, 'val_rmse': 6.127334572061069, 'lr': 0.001, 'sec': 27.3}
+{'epoch': 6, 'train_loss': 0.16165965043812, 'val_loss': 0.1523731046220087, 'val_mae': 3.9111332451636063, 'val_rmse': 6.184508768082845, 'lr': 0.001, 'sec': 27.3}
+{'epoch': 7, 'train_loss': 0.16012738247470748, 'val_loss': 0.1513242183658625, 'val_mae': 3.8840831787728227, 'val_rmse': 6.129361425029177, 'lr': 0.001, 'sec': 27.4}
+{'epoch': 8, 'train_loss': 0.15813810855480553, 'val_loss': 0.14811074340713376, 'val_mae': 3.801561964182398, 'val_rmse': 6.037506273917603, 'lr': 0.001, 'sec': 27.5}
+{'epoch': 9, 'train_loss': 0.15713655484966665, 'val_loss': 0.14766753292246274, 'val_mae': 3.790363160491147, 'val_rmse': 5.9689333557883115, 'lr': 0.001, 'sec': 27.3}
+{'epoch': 10, 'train_loss': 0.15595174233763243, 'val_loss': 0.1454577820509546, 'val_mae': 3.7335031701878005, 'val_rmse': 5.981645909207181, 'lr': 0.001, 'sec': 26.5}
+{'epoch': 11, 'train_loss': 0.15540235333102367, 'val_loss': 0.14401677644583447, 'val_mae': 3.696478851382936, 'val_rmse': 5.919460838513437, 'lr': 0.001, 'sec': 26.7}
+{'epoch': 12, 'train_loss': 0.15436372399394593, 'val_loss': 0.14358093586391724, 'val_mae': 3.685365517423159, 'val_rmse': 5.8936668835937915, 'lr': 0.001, 'sec': 27.0}
+Asearch_lr1e-3_h16 0 {'mae': 3.685, 'rmse': 5.894, 'mape': 8.023, 'f1': 0.6, 'loss': 0.144}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr1e-3_h32: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.25324763485340535, 'val_loss': 0.17339424641131235, 'val_mae': 4.450869060157925, 'val_rmse': 6.715404701070942, 'lr': 0.001, 'sec': 73.3}
+{'epoch': 2, 'train_loss': 0.17052283002882915, 'val_loss': 0.1571945006655705, 'val_mae': 4.034906113985621, 'val_rmse': 6.3305631863706955, 'lr': 0.001, 'sec': 71.6}
+{'epoch': 3, 'train_loss': 0.15967652671367422, 'val_loss': 0.1477067452475786, 'val_mae': 3.7912522019800012, 'val_rmse': 5.986076094255551, 'lr': 0.001, 'sec': 71.6}
+{'epoch': 4, 'train_loss': 0.15552095610020966, 'val_loss': 0.1470029117652492, 'val_mae': 3.7729679019178604, 'val_rmse': 5.927604417870083, 'lr': 0.001, 'sec': 71.8}
+{'epoch': 5, 'train_loss': 0.1526214752802497, 'val_loss': 0.14030718725642297, 'val_mae': 3.6012014871084497, 'val_rmse': 5.821971966069152, 'lr': 0.001, 'sec': 71.8}
+{'epoch': 6, 'train_loss': 0.150987765617582, 'val_loss': 0.14378175151336905, 'val_mae': 3.69043489597212, 'val_rmse': 5.922550667344769, 'lr': 0.001, 'sec': 71.9}
+{'epoch': 7, 'train_loss': 0.15027386052813457, 'val_loss': 0.14124589536354806, 'val_mae': 3.6252962254017764, 'val_rmse': 5.817040267260776, 'lr': 0.001, 'sec': 72.0}
+{'epoch': 8, 'train_loss': 0.14877677613189008, 'val_loss': 0.14083580316149913, 'val_mae': 3.6148250172911456, 'val_rmse': 5.795199626215191, 'lr': 0.0005, 'sec': 72.4}
+Asearch_lr1e-3_h32 0 {'mae': 3.601, 'rmse': 5.822, 'mape': 7.976, 'f1': 0.574, 'loss': 0.14}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr1e-3_h64: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.2384852100527264, 'val_loss': 0.17114181054355843, 'val_mae': 4.393028070805321, 'val_rmse': 6.583742952592506, 'lr': 0.001, 'sec': 94.5}
+{'epoch': 2, 'train_loss': 0.16342123644388698, 'val_loss': 0.15059311613685714, 'val_mae': 3.865430291510991, 'val_rmse': 6.09537887112474, 'lr': 0.001, 'sec': 93.3}
+{'epoch': 3, 'train_loss': 0.15406685301776704, 'val_loss': 0.14102644933239641, 'val_mae': 3.619655898596015, 'val_rmse': 5.792016564546951, 'lr': 0.001, 'sec': 93.3}
+{'epoch': 4, 'train_loss': 0.15023054395230534, 'val_loss': 0.13986293522472049, 'val_mae': 3.5895983611065554, 'val_rmse': 5.760021381751447, 'lr': 0.001, 'sec': 93.1}
+{'epoch': 5, 'train_loss': 0.14794901864984353, 'val_loss': 0.13648039370873302, 'val_mae': 3.502937018577835, 'val_rmse': 5.6696027034376835, 'lr': 0.001, 'sec': 93.1}
+{'epoch': 6, 'train_loss': 0.14636529219105424, 'val_loss': 0.13578879669988217, 'val_mae': 3.485248802542125, 'val_rmse': 5.688445115959955, 'lr': 0.001, 'sec': 93.0}
+{'epoch': 7, 'train_loss': 0.14591245035378797, 'val_loss': 0.14124482786033318, 'val_mae': 3.6251121609936505, 'val_rmse': 5.825801806475681, 'lr': 0.001, 'sec': 93.0}
+{'epoch': 8, 'train_loss': 0.1449668643949289, 'val_loss': 0.13790094258712948, 'val_mae': 3.539363684047355, 'val_rmse': 5.666268449103138, 'lr': 0.001, 'sec': 92.9}
+{'epoch': 9, 'train_loss': 0.1440227098499127, 'val_loss': 0.13528202688492236, 'val_mae': 3.472214913191723, 'val_rmse': 5.588637367156348, 'lr': 0.001, 'sec': 92.9}
+{'epoch': 10, 'train_loss': 0.14356809627706857, 'val_loss': 0.13422493645715555, 'val_mae': 3.445102605175587, 'val_rmse': 5.600592120820913, 'lr': 0.001, 'sec': 93.4}
+{'epoch': 11, 'train_loss': 0.1432601791575136, 'val_loss': 0.1337421686788316, 'val_mae': 3.4326932890130046, 'val_rmse': 5.602600492327965, 'lr': 0.001, 'sec': 93.3}
+{'epoch': 12, 'train_loss': 0.1425735487281132, 'val_loss': 0.1339448216267466, 'val_mae': 3.4379394345183676, 'val_rmse': 5.581125744268097, 'lr': 0.001, 'sec': 93.2}
+Asearch_lr1e-3_h64 0 {'mae': 3.433, 'rmse': 5.603, 'mape': 7.477, 'f1': 0.631, 'loss': 0.134}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr3e-3_h16: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.23250598838101144, 'val_loss': 0.1688442021103941, 'val_mae': 4.333892610076497, 'val_rmse': 6.595308309612655, 'lr': 0.003, 'sec': 27.4}
+{'epoch': 2, 'train_loss': 0.1688147616985844, 'val_loss': 0.15328189215723986, 'val_mae': 3.9343333260777165, 'val_rmse': 6.2108513663395435, 'lr': 0.003, 'sec': 27.3}
+{'epoch': 3, 'train_loss': 0.16152926591819414, 'val_loss': 0.14860715166778143, 'val_mae': 3.814323289232115, 'val_rmse': 6.03105553337474, 'lr': 0.003, 'sec': 26.9}
+{'epoch': 4, 'train_loss': 0.15887042598873902, 'val_loss': 0.14700455783564662, 'val_mae': 3.773199280915648, 'val_rmse': 5.98684687799265, 'lr': 0.003, 'sec': 26.2}
+{'epoch': 5, 'train_loss': 0.15644535800191833, 'val_loss': 0.14439738924003398, 'val_mae': 3.706201866139184, 'val_rmse': 5.941353033660524, 'lr': 0.003, 'sec': 26.9}
+{'epoch': 6, 'train_loss': 0.15532399302690408, 'val_loss': 0.14630845870050288, 'val_mae': 3.755336823499292, 'val_rmse': 6.031466187756757, 'lr': 0.003, 'sec': 26.7}
+{'epoch': 7, 'train_loss': 0.15488539847627658, 'val_loss': 0.14890881355625954, 'val_mae': 3.8220451516739877, 'val_rmse': 5.981914442063508, 'lr': 0.003, 'sec': 26.6}
+{'epoch': 8, 'train_loss': 0.15423669251325034, 'val_loss': 0.14830050848995402, 'val_mae': 3.8063354173231025, 'val_rmse': 5.97108981408059, 'lr': 0.0015, 'sec': 26.8}
+Asearch_lr3e-3_h16 0 {'mae': 3.706, 'rmse': 5.941, 'mape': 8.147, 'f1': 0.562, 'loss': 0.144}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr3e-3_h32: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.2224829485083503, 'val_loss': 0.16251714056822747, 'val_mae': 4.1717148584622015, 'val_rmse': 6.364526409157867, 'lr': 0.003, 'sec': 74.0}
+{'epoch': 2, 'train_loss': 0.16073089187033726, 'val_loss': 0.14843485428376774, 'val_mae': 3.810029549986868, 'val_rmse': 6.034750279327022, 'lr': 0.003, 'sec': 71.8}
+{'epoch': 3, 'train_loss': 0.15460175220613126, 'val_loss': 0.14401789497169015, 'val_mae': 3.6963827888169902, 'val_rmse': 5.893234575919859, 'lr': 0.003, 'sec': 71.8}
+{'epoch': 4, 'train_loss': 0.15207723444556828, 'val_loss': 0.1414786412029912, 'val_mae': 3.6311592250359532, 'val_rmse': 5.803919822123343, 'lr': 0.003, 'sec': 71.7}
+{'epoch': 5, 'train_loss': 0.150096042876825, 'val_loss': 0.1402272615611525, 'val_mae': 3.5991087827579187, 'val_rmse': 5.758199585907114, 'lr': 0.003, 'sec': 72.0}
+{'epoch': 6, 'train_loss': 0.1496180460062437, 'val_loss': 0.14021680399348158, 'val_mae': 3.598882132501931, 'val_rmse': 5.820248902449358, 'lr': 0.003, 'sec': 71.9}
+{'epoch': 7, 'train_loss': 0.149280529697865, 'val_loss': 0.14331040197574427, 'val_mae': 3.678361350470958, 'val_rmse': 5.8408855924084975, 'lr': 0.003, 'sec': 72.1}
+{'epoch': 8, 'train_loss': 0.1485211800911775, 'val_loss': 0.13996836616643224, 'val_mae': 3.5924673409593666, 'val_rmse': 5.750840689316761, 'lr': 0.003, 'sec': 71.9}
+{'epoch': 9, 'train_loss': 0.14786232514828082, 'val_loss': 0.1385402878615909, 'val_mae': 3.5559177029842517, 'val_rmse': 5.6526208307998465, 'lr': 0.003, 'sec': 72.0}
+{'epoch': 10, 'train_loss': 0.14792442248862767, 'val_loss': 0.1368989521452783, 'val_mae': 3.513756610029354, 'val_rmse': 5.6638153200057, 'lr': 0.003, 'sec': 72.0}
+{'epoch': 11, 'train_loss': 0.14717928634588381, 'val_loss': 0.1355373626185181, 'val_mae': 3.4787526967494524, 'val_rmse': 5.6251915907885435, 'lr': 0.003, 'sec': 71.8}
+{'epoch': 12, 'train_loss': 0.14695370552603637, 'val_loss': 0.13694975125464576, 'val_mae': 3.5150548557427554, 'val_rmse': 5.644355381933757, 'lr': 0.003, 'sec': 71.8}
+Asearch_lr3e-3_h32 0 {'mae': 3.479, 'rmse': 5.625, 'mape': 7.637, 'f1': 0.609, 'loss': 0.136}
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Asearch_lr3e-3_h64: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.24204637947743826, 'val_loss': 0.1668948952684842, 'val_mae': 4.284238382347991, 'val_rmse': 6.406781503113269, 'lr': 0.003, 'sec': 94.5}
+{'epoch': 2, 'train_loss': 0.15998234784935061, 'val_loss': 0.1550590861737588, 'val_mae': 3.9802084737355514, 'val_rmse': 6.185582123248182, 'lr': 0.003, 'sec': 93.6}
+{'epoch': 3, 'train_loss': 0.15384379140458646, 'val_loss': 0.13879467502103257, 'val_mae': 3.562322705266933, 'val_rmse': 5.743534740433926, 'lr': 0.003, 'sec': 93.5}
+{'epoch': 4, 'train_loss': 0.15173869032365433, 'val_loss': 0.13940880096989952, 'val_mae': 3.5780975387880303, 'val_rmse': 5.7430410729919315, 'lr': 0.003, 'sec': 93.5}
+{'epoch': 5, 'train_loss': 0.15035223241801776, 'val_loss': 0.14161637380586076, 'val_mae': 3.6347767386540606, 'val_rmse': 5.784052024505045, 'lr': 0.003, 'sec': 93.2}
+{'epoch': 6, 'train_loss': 0.149671509926401, 'val_loss': 0.1401737904921349, 'val_mae': 3.5977181751589296, 'val_rmse': 5.8498654119399545, 'lr': 0.0015, 'sec': 93.5}
+Asearch_lr3e-3_h64 0 {'mae': 3.562, 'rmse': 5.744, 'mape': 7.78, 'f1': 0.599, 'loss': 0.139}
+ARAMA_BITTI

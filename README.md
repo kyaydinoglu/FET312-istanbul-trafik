@@ -11,7 +11,7 @@ ConvLSTM'den daha düşük MAE ile tahmin eder mi? Hedef eğitim verisi azaldı�
 | Veri | İBB Saatlik Trafik Yoğunluk Veri Seti [1], İBB Açık Veri Lisansı. Geohash-6 hücre, saatlik ortalama hız ve araç sayısı |
 | Görev | Regresyon: son 12 saatin haritaları → sonraki 1, 2, 3. saatin ortalama hız haritası |
 | Temel modeller | Son değer, mevsimsel naive (1 hafta önce), ridge regresyon, hücre bazında MLP, U-Net (ek) |
-| A modeli | ConvLSTM, rastgele ağırlıklar, yalnızca Anadolu yakası (139.507 parametre) |
+| A modeli | ConvLSTM, rastgele ağırlıklar, yalnızca Anadolu yakası (517.747 parametre, gizli boyut 64) |
 | B modeli | Aynı ConvLSTM, Avrupa yakasında ön eğitim → B1 yalnızca yeni başlık, B2 ince ayar |
 | Metrikler | MAE (ana), RMSE, MAPE (hız ≥ 5 km/sa), sıkışıklık F1 |
 | Rapor / video | `docs/` · YouTube bağlantısı final teslimde eklenecek |

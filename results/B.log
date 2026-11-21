@@ -1,0 +1,20 @@
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1593: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/content/proje/src/train.py:76: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+pretrain: eğitim 22032 pencere, doğrulama 1942 pencere, cihaz cuda
+{'epoch': 1, 'train_loss': 0.19160520789107294, 'val_loss': 0.14725111464823065, 'val_mae': 3.4387558273759247, 'val_rmse': 5.202988642034806, 'lr': 0.001, 'sec': 281.7}
+{'epoch': 2, 'train_loss': 0.15213009830869967, 'val_loss': 0.14187038127413493, 'val_mae': 3.313094958143344, 'val_rmse': 5.0649836932873145, 'lr': 0.001, 'sec': 281.4}
+{'epoch': 3, 'train_loss': 0.14801692936674962, 'val_loss': 0.13920149165680432, 'val_mae': 3.2506172806633953, 'val_rmse': 4.977577008219174, 'lr': 0.001, 'sec': 281.7}
+{'epoch': 4, 'train_loss': 0.14604274379921375, 'val_loss': 0.13868458305095177, 'val_mae': 3.2385509786612885, 'val_rmse': 4.971956060798685, 'lr': 0.001, 'sec': 281.6}
+{'epoch': 5, 'train_loss': 0.1451102740191513, 'val_loss': 0.1362001084243969, 'val_mae': 3.1804973463124373, 'val_rmse': 4.931001672007787, 'lr': 0.001, 'sec': 281.7}
+pretrain 0 {'mae': 3.18, 'rmse': 4.931, 'mape': 7.608, 'f1': 0.59, 'loss': 0.136}
+{'epoch': 1, 'train_loss': 0.19039514904318292, 'val_loss': 0.15266832775301103, 'val_mae': 3.565569022386048, 'val_rmse': 5.278692397182952, 'lr': 0.001, 'sec': 281.0}
+{'epoch': 2, 'train_loss': 0.1525995072434584, 'val_loss': 0.14625875197588845, 'val_mae': 3.4156531004928095, 'val_rmse': 5.112208495495669, 'lr': 0.001, 'sec': 281.4}
+{'epoch': 3, 'train_loss': 0.1482788137793974, 'val_loss': 0.1390422780592336, 'val_mae': 3.2470136792560527, 'val_rmse': 4.983311237970572, 'lr': 0.001, 'sec': 281.1}
+{'epoch': 4, 'train_loss': 0.14654756802186295, 'val_loss': 0.1379246714032887, 'val_mae': 3.2208782635055946, 'val_rmse': 4.933598774490075, 'lr': 0.001, 'sec': 280.9}
+{'epoch': 5, 'train_loss': 0.145461816002514, 'val_loss': 0.13792367785954204, 'val_mae': 3.2207972089441625, 'val_rmse': 4.9608027448201995, 'lr': 0.001, 'sec': 281.2}
+pretrain 1 {'mae': 3.221, 'rmse': 4.934, 'mape': 7.582, 'f1': 0.592, 'loss': 0.138}
+{'epoch': 1, 'train_loss': 0.1885120519690524, 'val_loss': 0.1556285186819387, 'val_mae': 3.6345554447833712, 'val_rmse': 5.383380397990597, 'lr': 0.001, 'sec': 281.0}
+{'epoch': 2, 'train_loss': 0.15196399707766486, 'val_loss': 0.14253461018711114, 'val_mae': 3.328624042075988, 'val_rmse': 5.045461837135836, 'lr': 0.001, 'sec': 281.4}
+{'epoch': 3, 'train_loss': 0.14823569662560565, 'val_loss': 0.14171810558662357, 'val_mae': 3.309466146619439, 'val_rmse': 5.008086018169501, 'lr': 0.001, 'sec': 281.4}

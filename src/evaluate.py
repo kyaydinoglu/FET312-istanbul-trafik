@@ -20,7 +20,7 @@ from .data import Grid, Normalizer, WindowDataset, window_starts
 from .metrics import Metrics, free_flow
 from .models import build_model
 
-DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+DEV = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
 
 
 # ------------------------------------------------------------------ temel modeller
@@ -105,15 +105,15 @@ def score(pred, g, starts, ff):
 
 # ------------------------------------------------------------------ sinir ağları
 def model_predict(tag, seed, split):
-    """tag: A, B1, B2, unet, mlp. Döndürür: (B,3,H,W) km/sa tahmin."""
+    """tag: A, B1, B2, unet, mlp, A_f10, B_f10_2, ... Döndürür: (B,3,H,W) km/sa tahmin."""
     tgt = Grid(TARGET.name)
     if tag.startswith("B"):
         norm = Normalizer(Grid(SOURCE.name), SOURCE_SPLITS["train"])
     else:
         norm = Normalizer(tgt, SPLITS["train"])
-    run = tag[:-1] if tag in ("B1", "B2") else tag              # B1/B2, "B" çalıştırmasının ayarlarını paylaşır
+    run = tag[:-1] if tag.startswith("B") else tag        # B1/B2 (ve B_f10_1/2) aynı B çalıştırmasının ayarlarını paylaşır
     cfg = TrainCfg(**json.loads((RESULTS / f"cfg_{run}.json").read_text()))
-    name = {"A": "convlstm", "B1": "convlstm", "B2": "convlstm"}.get(tag, tag)
+    name = "convlstm" if tag[0] in "AB" else tag
     model = build_model(name, cfg).to(DEV)
     model.load_state_dict(torch.load(CKPT / f"{tag}_s{seed}.pt", map_location=DEV))
     model.eval()

@@ -1,0 +1,10 @@
+/Users/kadiryigitaydinoglu/opt/anaconda3/lib/python3.9/site-packages/numpy/lib/nanfunctions.py:1563: RuntimeWarning: All-NaN slice encountered
+  return function_base._ureduce(a,
+/Users/kadiryigitaydinoglu/Downloads/FET312_Final_Projesi/src/evaluate.py:30: RuntimeWarning: Mean of empty slice
+  m = np.nanmean(s, 0)
+                        mae         rmse          mape           f1
+model                                                              
+last_value      5.503 ± 0.0  8.698 ± 0.0  11.672 ± 0.0  0.462 ± 0.0
+linear_ridge     5.27 ± 0.0   7.96 ± 0.0  11.262 ± 0.0   0.33 ± 0.0
+seasonal_naive  4.155 ± 0.0  7.021 ± 0.0   8.788 ± 0.0  0.598 ± 0.0
+python3 -m src.evaluate --split val  124.48s user 32.80s system 164% cpu 1:35.68 total

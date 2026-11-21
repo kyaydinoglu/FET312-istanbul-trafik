@@ -1,0 +1,22 @@
+{
+  "hidden": 32,
+  "lr": 0.0003,
+  "weight_decay": 0.0001,
+  "dropout": 0.0,
+  "batch_size": 16,
+  "epochs": 12,
+  "patience": 3,
+  "b1_epochs": 10,
+  "b2_epochs": 20,
+  "b2_lr_body": 0.0001,
+  "b2_lr_head": 0.001,
+  "pretrain_epochs": 15,
+  "train_fraction": 1.0,
+  "amp": true,
+  "num_workers": 2,
+  "seeds": [
+    0,
+    1,
+    2
+  ]
+}
