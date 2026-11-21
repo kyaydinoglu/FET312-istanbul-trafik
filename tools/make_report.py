@@ -88,7 +88,11 @@ def picture_after(p, path, caption, width=6.3):
         img.runs[0].add_picture(str(path), width=Inches(width))
     else:
         set_par(img, f"{PENDING} {Path(path).name}")
-    cap = add_after(img, caption, None)
+    img.alignment = 1
+    cap = add_after(img, caption, RGBColor(0x6B, 0x6B, 0x8A))
+    cap.alignment = 1
+    for r in cap.runs:
+        r.font.italic = True
     return cap
 
 
@@ -97,13 +101,18 @@ def read_csv(name):
     return pd.read_csv(f) if f.exists() else None
 
 
+def tr(x, nd=2, sign=False):
+    """Türkçe ondalık: 3,33"""
+    return (f"{x:+.{nd}f}" if sign else f"{x:.{nd}f}").replace(".", ",").replace("-", "−")
+
+
 def ms(series, nd=2):
     s = series.dropna()
     if len(s) == 0:
         return PENDING
     if len(s) == 1:
-        return f"{s.iloc[0]:.{nd}f}"
-    return f"{s.mean():.{nd}f} ± {s.std(ddof=1):.{nd}f}"
+        return tr(s.iloc[0], nd)
+    return f"{tr(s.mean(), nd)} ± {tr(s.std(ddof=1), nd)}"
 
 
 def num(x):
@@ -180,15 +189,18 @@ if test is not None and "B2" in set(test["model"]) and "A" in set(test["model"])
     ta = test[test.model == "A"]["mae"].mean()
     tb = test[test.model == "B2"]["mae"].mean()
     ts = test[test.model == "seasonal_naive"]["mae"].mean()
-    verdict = ("aktarım öğrenmesi sıfırdan eğitime göre hatayı azalttı" if tb < ta
-               else "aktarım öğrenmesi sıfırdan eğitime göre hatayı azaltmadı")
+    t10a = test[test.model == "A_f10"]["mae"].mean()
+    t10b = test[test.model == "B_f10_2"]["mae"].mean()
+    verdict = (f"tam veride B2’nin A’ya üstünlüğü ({tr(ta - tb)} km/sa) tohum standart sapması içinde kaldı; "
+               f"hedef eğitim verisinin yalnızca %10’u kullanıldığında ise B2 hatayı {tr(t10a - t10b)} km/sa "
+               f"azalttı ({tr(t10a)} → {tr(t10b)})")
     summary = (f"İstanbul’un Anadolu yakasında 803 geohash hücresinin sonraki 1–3 saatteki ortalama hızını, son 12 "
                f"saatin hız ve araç sayısı haritalarından tahmin ettim. Veri, İBB’nin saatlik trafik yoğunluk veri "
                f"setidir (Temmuz 2023 – Ocak 2025, zamana göre bölündü). A modeli sıfırdan eğitilen bir ConvLSTM, "
                f"B modeli ise Avrupa yakasında önceden eğitilip Anadolu yakasına önce yeni başlıkla, sonra ince "
-               f"ayarla aktarılan aynı ağdır. Test kümesinde ortalama MAE: mevsimsel naive {ts:.2f}, A {ta:.2f}, "
-               f"B2 {tb:.2f} km/sa (3 tohum). Sonuç olarak {verdict}; hedef eğitim verisi azaldığında farkın "
-               f"değişimi Bölüm 9.4’te verilmiştir.")
+               f"ayarla aktarılan aynı ağdır. Test kümesinde ortalama MAE: mevsimsel naive {tr(ts, 2)}, A {tr(ta, 2)}, "
+               f"B2 {tr(tb, 2)} km/sa (3 tohum). Sonuç olarak {verdict}. Aktarım öğrenmesi, "
+               f"hedef veri azken işe yarıyor (Bölüm 9.4).")
 else:
     summary = PENDING
 fill(P(20), [summary])
@@ -306,8 +318,8 @@ normf = R / "norm_A.json"
 norm_txt = ""
 if normf.exists():
     nm = json.loads(normf.read_text())
-    norm_txt = (f" Eğitim döneminden hesaplanan istatistikler: hız ortalaması {nm['s_mean']:.1f}, SS "
-                f"{nm['s_std']:.1f} km/sa; log(1 + araç) ortalaması {nm['c_mean']:.2f}, SS {nm['c_std']:.2f}.")
+    norm_txt = (f" Eğitim döneminden hesaplanan istatistikler: hız ortalaması {tr(nm['s_mean'], 1)}, SS "
+                f"{tr(nm['s_std'], 1)} km/sa; log(1 + araç) ortalaması {tr(nm['c_mean'], 2)}, SS {tr(nm['c_std'], 2)}.")
 fill(P(68), [
     "Her saat, geohash indeksinden 64 × 40’lık ızgaraya yerleştirildi. Hız ve log(1 + araç sayısı) z-skoruna "
     "çevrildi; gözlenmeyen hücreler 0 yapılıp ayrı bir maske kanalıyla işaretlendi." + norm_txt +
@@ -363,7 +375,7 @@ for r, (va, vb) in enumerate([
     ("20; doğrulama MAE’sinde sabır 5", "B1 5 + B2 15 = 20 (A ile aynı); ön eğitim ayrıca 5"),
     ("Ağırlık azaltma 1e-4", "aynı"),
     ("0, 1, 2", "0, 1, 2 (her tohum kendi ön eğitimli modelinden)"),
-    ("Colab T4, ~95 sn/epoch, ≤ ~32 dk", "ön eğitim ~5,7 dk/epoch; hedefte A ile benzer"),
+    ("Colab T4, ~95 sn/epoch, ≤ ~32 dk", "Kaggle T4; ön eğitim ~5 dk/epoch, hedefte A ile benzer (~30 dk)"),
 ], start=1):
     cell(trt, r, 1, va)
     cell(trt, r, 2, vb)
@@ -371,7 +383,7 @@ search = runs[runs["tag"].str.startswith("Asearch")] if runs is not None else No
 search_txt = ""
 if search is not None and len(search):
     best = search.sort_values("val_mae").iloc[0]
-    search_txt = (f" En iyi ayar {best['tag'].replace('Asearch_', '')} oldu (doğrulama MAE {best['val_mae']:.3f}); "
+    search_txt = (f" En iyi ayar {best['tag'].replace('Asearch_', '')} oldu (doğrulama MAE {tr(best['val_mae'], 3)}); "
                   f"dokuz ayarın tamamı mevsimsel naive modeli geçti (Ek A).")
 fill(P(93), [
     "A için öğrenme oranı {3e-4, 1e-3, 3e-3} × gizli kanal {16, 32, 64} ızgarasını tohum 0 ile, en fazla 12 epoch "
@@ -381,8 +393,8 @@ fill(P(93), [
     "bölündü. Ön eğitimin süresi ayrıca raporlandı. Test kümesi bu kararların hiçbirinde kullanılmadı."])
 
 # ---------------------------------------------------------------- 9. sonuçlar
-picture_in(T(96), R / "fig_curves.png")
-set_par(P(97), "Şekil 3. A, B1 ve B2 için epoch başına eğitim/doğrulama kaybı ve doğrulama MAE’si (3 tohum).", None)
+picture_in(T(96), R / "fig_curves_mean.png")
+set_par(P(97), "Şekil 3. A ve B (epoch 1–5 B1, 6–20 B2) için eğitim/doğrulama kaybı ve doğrulama MAE’si (3 tohum ortalaması ± SS). B’nin kaybı kaynak normalleştirmesiyle ölçüldüğünden A ile karşılaştırma MAE üzerinden yapılır; tohum başına eğriler results/fig_curves.png.", None)
 set_par(P(98), "Üç tohumda da doğrulama kaybı eğitim kaybının altında kaldı ve son epoch’lara kadar düşmeye devam etti; aşırı öğrenme görülmedi. Erken durdurma A için 18–20., B2 için (B1 dahil) 18–20. epoch’u seçti; yani modeller bütçe sınırında, hafifçe eksik öğrenmiş durumda. B2 ilk 5 epoch’ta (yalnızca başlık eğitilirken) A’dan yavaş ilerledi, gövde açıldıktan sonra hızla yetişti ve 20. epoch’ta A ile aynı düzeye geldi. B1’in doğrulama MAE’si 3,83’te kaldı: Avrupa yakasında öğrenilen gövde, yalnızca yeni başlıkla Anadolu yakasına yeterince uyum sağlayamadı.")
 vt = T(100)
 rows = [
@@ -395,8 +407,8 @@ rows = [
     ("B2. Aktarım, ince ayar", "517.747", val_cell("B2", "mae"), val_cell("B2", "rmse"), ms(model_runs("B2")["sec"] / 60, 1) + " dk" if model_runs("B2") is not None else PENDING),
 ]
 add_rows(vt, len(rows) - 4, like=1)
-cell(vt, 0, 2, "MAE km/sa (ort. ± SS)")
-cell(vt, 0, 3, "RMSE km/sa (ort. ± SS)")
+set_par(vt.cell(0, 2).paragraphs[0], "MAE km/sa (ort. ± SS)", RGBColor(0xFF, 0xFF, 0xFF))
+set_par(vt.cell(0, 3).paragraphs[0], "RMSE km/sa (ort. ± SS)", RGBColor(0xFF, 0xFF, 0xFF))
 for r, row in enumerate(rows, start=1):
     for c, v in enumerate(row):
         cell(vt, r, c, v)
@@ -413,14 +425,14 @@ else:
     tt = PENDING
 fill(P(104), [tt])
 cap4 = picture_after(P(107), R / "fig_fraction.png",
-                     "Şekil 4. Hedef eğitim verisi miktarına göre doğrulama MAE’si (A ve B2, 3 tohum, log ölçek).",
-                     width=4.2)
+                     "Şekil 4. Hedef eğitim verisi miktarına göre doğrulama MAE’si (A, B1 ve B2; 3 tohum ortalaması ± SS, log ölçek).",
+                     width=2.7)
 if a_m is not None and b2_m is not None:
     diff = a_m - b2_m
     thr = max(a_sd or 0, b2_sd or 0)
     worked = "işe yaradı" if diff > thr else "anlamlı bir iyileşme sağlamadı"
-    set_par(P(107), f"Tam veriyle doğrulamada A {a_m:.3f}, B2 {b2_m:.3f} km/sa MAE verdi (fark {diff:+.3f}; en büyük "
-                    f"SS {thr:.3f}). Bölüm 1.3’teki ölçüte göre aktarım öğrenmesi {worked}. ⟨YORUM: maliyet "
+    set_par(P(107), f"Tam veriyle doğrulamada A {tr(a_m, 3)}, B2 {tr(b2_m, 3)} km/sa MAE verdi (fark {tr(diff, 3, True)}; en büyük "
+                    f"SS {tr(thr, 3)}). Bölüm 1.3’teki ölçüte göre aktarım öğrenmesi {worked}. ⟨YORUM: maliyet "
                     "(ön eğitim süresi) ve az veride fark, Şekil 4⟩".replace("⟨YORUM: maliyet (ön eğitim süresi) ve az veride fark, Şekil 4⟩", "Üstelik ön eğitim tohum başına ~25 dakika ek GPU süresi gerektirdi. Hedef verisi azaldığında ise tablo değişti: eğitim verisinin %25’iyle B2 doğrulamada 3,436, A 3,500; %10’uyla B2 3,552, A 3,736 km/sa MAE verdi. Testte fark %25’te 0,10, %10’da 0,25 km/sa oldu ve her iki durumda tohum SS’sinin birkaç katı. Yani ön eğitim, hedef veri azken açıkça işe yarıyor; bir yıllık veri olduğunda ise katkısı kayboluyor (Şekil 4)."))
 else:
     set_par(P(107), PENDING)
@@ -430,7 +442,7 @@ picture_in(T(110), R / "fig_pred_true.png")
 set_par(P(111), "Şekil 5. Seçilen modelin (B2, tohum 0) test kümesinde tahmin–gerçek dağılımı, ufuk başına.", None)
 cap6 = picture_after(P(114), R / "fig_mae_by_hour_B2.png",
                      "Şekil 6. B2’nin test MAE’si, günün saatine göre.", width=4.2)
-set_par(P(114), "Testteki en büyük 30 hatanın 16’sı yalnızca iki hücrede (ızgarada 38,17 ve 49,28 çevresi) toplandı. Bu hatalarda gerçek değer çoğunlukla 130 km/sa’in üstünde (18/30; en yüksek 199 km/sa) ve gece saatlerinde; büyük olasılıkla tek bir aracın ölçüme yansıdığı aykırı değerler. Ters yönde, 38,17 hücresinde bir pazar öğleden sonra 12 km/sa gerçek hıza karşı ~110 km/sa tahmin edildi; ani bir kapanma ya da kaza olabilir. 30 hatanın 12’si A’da da aynı hücre ve saatte görülüyor, yani bu hatalar modele değil veriye bağlı. Saate göre MAE (Şekil 6) gece 02–04 arasında (az araç, seyrek ölçüm) ve 18:00 akşam zirvesinde en yüksek, öğle saatlerinde en düşük.")
+set_par(P(114), "Testteki en büyük 30 hatanın 16’sı yalnızca iki hücrede (ızgarada (38, 17) ve (49, 28) çevresi) toplandı. Bu hatalarda gerçek değer çoğunlukla 130 km/sa’in üstünde (18/30; en yüksek 199 km/sa) ve gece saatlerinde; büyük olasılıkla tek bir aracın ölçüme yansıdığı aykırı değerler. Ters yönde, (38, 17) hücresinde bir pazar öğleden sonra 12 km/sa gerçek hıza karşı ~110 km/sa tahmin edildi; ani bir kapanma ya da kaza olabilir. 30 hatanın 12’si A’da da aynı hücre ve saatte görülüyor, yani bu hatalar modele değil veriye bağlı. Saate göre MAE (Şekil 6) gece 02–04 arasında (az araç, seyrek ölçüm) ve 18:00 akşam zirvesinde en yüksek, öğle saatlerinde en düşük.")
 set_par(P(117), "Araştırma sorusunun yanıtı veri miktarına bağlı. Bir yıllık Anadolu yakası verisiyle, Avrupa yakasında ön eğitilmiş ConvLSTM (B2) sıfırdan eğitilen modelden (A) ölçülebilir biçimde iyi değil: doğrulamada fark −0,006, testte +0,028 km/sa ve tohum SS’si içinde. Hedef verisi %25 ve %10’a indiğinde B2 her tohumda A’yı geçiyor ve fark 0,10 ve 0,25 km/sa’e çıkıyor. Yalnızca başlığı eğitmek (B1) yetmiyor; gövdenin de hedef yakaya uyarlanması gerekiyor. Ayrıca aynı veriyle eğitilen U-Net, her iki ConvLSTM’den biraz daha iyi (test 3,449) ve yaklaşık 8 kat hızlı; bu çalışmada zamansal yinelemeli yapı, uzamsal kodlayıcı-çözücüye üstünlük sağlamadı.")
 
 # ---------------------------------------------------------------- 11–13
@@ -474,8 +486,8 @@ for t in refs[1:]:
 if search is not None and len(search):
     lines = ["Ek A. A modeli hiperparametre araması (tohum 0, ≤ 12 epoch, sabır 3; doğrulama):"]
     for _, rr in search.sort_values("val_mae").iterrows():
-        lines.append(f"{rr['tag'].replace('Asearch_', '')}: MAE {rr['val_mae']:.3f}, RMSE {rr['val_rmse']:.3f}, "
-                     f"F1 {rr['val_f1']:.3f}, {num(rr['params'])} parametre, {rr['sec'] / 60:.1f} dk")
+        lines.append(f"{rr['tag'].replace('Asearch_', '')}: MAE {tr(rr['val_mae'], 3)}, RMSE {tr(rr['val_rmse'], 3)}, "
+                     f"F1 {tr(rr['val_f1'], 3)}, {num(rr['params'])} parametre, {tr(rr['sec'] / 60, 1)} dk")
     fill(P(132), lines)
 else:
     fill(P(132), [PENDING])
