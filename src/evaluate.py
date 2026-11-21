@@ -20,7 +20,7 @@ from .data import Grid, Normalizer, WindowDataset, window_starts
 from .metrics import Metrics, free_flow
 from .models import build_model
 
-DEV = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
+DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")   # MPS ConvLSTM’de tutarsız sonuç verdi
 
 
 # ------------------------------------------------------------------ temel modeller
