@@ -14,7 +14,7 @@ from docx.table import Table
 from docx.text.paragraph import Paragraph
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-DATE = sys.argv[3] if len(sys.argv) > 3 else "20 Kasım 2026"
+DATE = sys.argv[3] if len(sys.argv) > 3 else "27 Kasım 2026"
 BLACK = RGBColor(0, 0, 0)
 GRAY = "7A7D94"
 
@@ -121,11 +121,11 @@ fill(P(30), [
 # ---------------------------------------------------------------- 2. Plan
 plan = T(33)
 rows = [
-    ("10", "Veri indirme, alt küme ve ızgara dönüşümü; bölünmelerin kaydı; veri keşfi"),
+    ("10", "Proje önerisi teslimi (27 Kasım); veri indirme, alt küme ve ızgara dönüşümü; bölünmelerin kaydı; veri keşfi"),
     ("11", "Temel modeller (son değer, mevsimsel naive, doğrusal regresyon, MLP); A modelinin ilk sürümü"),
     ("12", "A modelinin doğrulama verisiyle ayarlanması; ek U-Net karşılaştırması"),
     ("13", "Proje kliniği; Avrupa yakasında ön eğitim (B’nin kaynak modeli)"),
-    ("14", "Proje önerisi teslimi; B1 (yalnızca başlık) ve B2 (ince ayar); 3 tohum; veri miktarı deneyi"),
+    ("14", "B1 (yalnızca başlık) ve B2 (ince ayar); 3 tohum; veri miktarı deneyi"),
     ("Final", "Test kümesinde tek değerlendirme, hata analizi, rapor, video, GitHub deposu"),
 ]
 for r, (w, txt) in enumerate(rows, start=1):
