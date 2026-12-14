@@ -1,13 +1,3 @@
-"""Temel modeller, doğrulama özetleri ve TEK SEFERLİK test değerlendirmesi.
-
-    python -m src.evaluate --split val              # temel modeller doğrulamada + tohum özetleri
-    python -m src.evaluate --split test --final     # en sonda, bir kez (results/TEST_USED oluşur)
-    python -m src.evaluate --split test --final --add Bpart   # sonradan eklenen B2 (kısmi) senaryosu, bir kez
-
-Test için hangi modellerin kullanılacağı results/selected.json dosyasında yazılır, örn.
-    {"models": ["A", "B1", "B2"]}
-Bu dosya yalnızca doğrulama sonuçlarına bakılarak doldurulur.
-"""
 import argparse
 import json
 
@@ -21,10 +11,9 @@ from .data import Grid, Normalizer, WindowDataset, window_starts
 from .metrics import Metrics, free_flow
 from .models import build_model
 
-DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")   # MPS ConvLSTM’de tutarsız sonuç verdi
+DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-# ------------------------------------------------------------------ temel modeller
 def cell_mean(g):
     s = g.speed[g.period_mask(*SPLITS["train"])]
     with np.errstate(all="ignore"):
@@ -52,10 +41,10 @@ def baseline_seasonal(g, starts, fallback):
 
 
 def ridge_features(ds, k):
-    x, _, _, _ = ds[k]                          # (12,6,H,W)
+    x, _, _, _ = ds[k]
     x = x.numpy()
-    f = np.concatenate([x[:, 0], x[:, 2], x[-1, 3:6]], 0)    # 12 hız + 12 maske + 3 zaman = 27
-    return f.reshape(f.shape[0], -1).T                        # (H·W, 27)
+    f = np.concatenate([x[:, 0], x[:, 2], x[-1, 3:6]], 0)
+    return f.reshape(f.shape[0], -1).T
 
 
 def fit_ridge(ds, cells, max_rows=2_000_000, seed=0):
@@ -73,7 +62,6 @@ def fit_ridge(ds, cells, max_rows=2_000_000, seed=0):
 
 
 def ridge_fit(X, y, alpha=1.0):
-    """Kapalı biçimli ridge (sabit terim cezasız): (XᵀX + αI) w = Xᵀy."""
     Xb = np.hstack([X, np.ones((len(X), 1))]).astype(np.float64)
     reg = alpha * np.eye(Xb.shape[1])
     reg[-1, -1] = 0
@@ -104,15 +92,12 @@ def score(pred, g, starts, ff):
     return met.result()
 
 
-# ------------------------------------------------------------------ sinir ağları
 def model_predict(tag, seed, split):
-    """tag: A, B1, B2, unet, mlp, A_f10, B_f10_2, ... Döndürür: (B,3,H,W) km/sa tahmin."""
     tgt = Grid(TARGET.name)
     if tag.startswith("B"):
         norm = Normalizer(Grid(SOURCE.name), SOURCE_SPLITS["train"])
     else:
         norm = Normalizer(tgt, SPLITS["train"])
-    # B1/B2/Bpart (ve B_f10_1/2) aynı B çalıştırmasının ayarlarını paylaşır
     run = (tag[:-1] if "_" in tag else "B") if tag.startswith("B") else tag
     cfg = TrainCfg(**json.loads((RESULTS / f"cfg_{run}.json").read_text()))
     name = "convlstm" if tag[0] in "AB" else tag
@@ -189,8 +174,6 @@ def main():
 
 
 def add_to_test(tags, seeds):
-    """Test zaten kullanıldıktan sonra eklenen senaryoyu (B2 kısmi ince ayar) bir kez değerlendirir.
-    Daha önce test edilmiş hiçbir model yeniden çalıştırılmaz; seçim yalnızca doğrulamaya dayanır."""
     old = pd.read_csv(RESULTS / "test_baselines_and_models.csv")
     tgt = Grid(TARGET.name)
     ff = free_flow(tgt, SPLITS["train"])

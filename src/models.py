@@ -1,7 +1,3 @@
-"""A/B modelleri (ConvLSTM) ve ek karşılaştırma modelleri (U-Net, hücre bazında MLP).
-
-Girdi x: (B, 12, 6, H, W)  → çıktı: (B, 3, H, W), standartlaştırılmış hız.
-"""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -26,7 +22,6 @@ class ConvLSTMCell(nn.Module):
 
 
 class ConvLSTMNet(nn.Module):
-    """Gömme Conv2d → 2 × ConvLSTM → evrişimli başlık (3 ufuk birden)."""
 
     def __init__(self, hidden=32, stem=16, dropout=0.0):
         super().__init__()
@@ -68,7 +63,6 @@ class _Block(nn.Sequential):
 
 
 class UNet(nn.Module):
-    """12 kare kanal olarak yığılır (12·6 = 72 kanal); iki seviyeli küçük U-Net."""
 
     def __init__(self, base=32):
         super().__init__()
@@ -92,7 +86,6 @@ class UNet(nn.Module):
 
 
 class CellMLP(nn.Module):
-    """Her hücreye aynı MLP: 1×1 evrişimler = hücre bazında tam bağlı katmanlar."""
 
     def __init__(self, hidden=64):
         super().__init__()

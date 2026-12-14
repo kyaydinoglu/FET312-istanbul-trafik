@@ -1,8 +1,3 @@
-"""Hocanın 2 sayfalık proje önerisi şablonunu doldurur.
-
-Kullanım: python -I tools/make_proposal.py <sablon.docx> <cikti.docx> "<GG Ay YYYY>" "<e-posta>"
-Mavi yer tutucular metinle, gri yönergeler silinir; metin siyah, italik değil.
-"""
 import copy
 import sys
 
@@ -21,7 +16,6 @@ T = lambda i: Table(els[i], d)
 
 
 def put(p, text, keep_first=False):
-    """Paragraf metnini değiştirir. keep_first: ilk koşuyu (örn. kalın etiket) korur."""
     runs = p.runs
     start = 1 if keep_first and len(runs) > 1 else 0
     if not runs:
@@ -50,7 +44,6 @@ def after(p, text):
     return put(Paragraph(new, d), text)
 
 
-# ---------------------------------------------------------------- başlık ve kimlik
 put(P(1), "Avrupa yakasında önceden eğitilmiş bir ConvLSTM, Anadolu yakasında 1–3 saat sonraki trafik hızını "
           "sıfırdan eğitilen modelden daha iyi tahmin eder mi?")
 t = T(2)
@@ -67,7 +60,6 @@ cell(t, 1, 3, "Bireysel proje (öğretim üyesi onaylı): veri hattı, temel mod
 for row in list(t.rows)[2:]:
     row._tr.getparent().remove(row._tr)
 
-# ---------------------------------------------------------------- 1. problem
 put(P(8), "İstanbul’un Anadolu yakasındaki her ~1,2 × 0,6 km’lik geohash hücresinin sonraki 1, 2 ve 3. saatteki "
           "ortalama hızını, son 12 saatin hız ve araç sayısı haritalarından tahmin edeceğim; böyle bir tahmin rota "
           "planlaması ve trafik yönetimi için kullanılabilir.")
@@ -75,7 +67,6 @@ put(P(9), "Avrupa yakasında önceden eğitilmiş bir ConvLSTM, Anadolu yakasın
           "haritasını yalnızca Anadolu yakası verisiyle sıfırdan eğitilen aynı ConvLSTM’den daha düşük MAE ile "
           "tahmin eder mi; hedef eğitim verisi azaldığında (%10, %25) fark büyür mü?", keep_first=True)
 
-# ---------------------------------------------------------------- 2. veri
 t = T(11)
 cell(t, 0, 1, "İBB Saatlik Trafik Yoğunluk Veri Seti [1], https://data.ibb.gov.tr/dataset/hourly-traffic-density-data-set")
 cell(t, 1, 1, "İBB Açık Veri Lisansı (akademik kullanıma açık). İBB her geohash-6 hücresi ve saat için araç "
@@ -88,7 +79,6 @@ cell(t, 4, 1, "Zamana göre: eğitim Tem 2023 – Haz 2024 / doğrulama Tem – 
 cell(t, 5, 1, "Eksik hücre-saatler, gece seyrek ölçüm, aykırı hızlar; 2020 – Haz 2021 pandemi dönemi dışarıda. "
               "Kişisel veri yok.")
 
-# ---------------------------------------------------------------- 3. modeller
 t = T(13)
 cell(t, 1, 1, "Son değer; mevsimsel naive (bir hafta önceki aynı saat); ridge regresyon; hücre bazında MLP; "
               "ek olarak küçük U-Net.")
@@ -101,7 +91,6 @@ put(P(14), "Trafik haritaları için hazır önceden eğitilmiş model yok; ağ�
            "yakasındaki ön eğitimden gelir [3]. Kaynak ve hedef hücreler kesişmez, kaynak dönem doğrulamadan önce "
            "biter (kodda assert ile sınanır).")
 
-# ---------------------------------------------------------------- 4. değerlendirme
 put(P(16), "MAE (km/sa; doğrudan yorumlanır, aykırı değerlere RMSE’den az duyarlı), ufuk başına. Ek: RMSE, "
            "MAPE (hız ≥ 5 km/sa) ve sıkışıklık F1.", keep_first=True)
 put(P(17), "Temel modeller, A ve B aynı bölünmeyi, girdiyi ve kaybı kullanır. Hedef veride aynı bütçe: erken "
@@ -111,7 +100,6 @@ put(P(18), "B2’nin ortalama MAE’si A’dan 3 tohumun SS’sinden büyük far
            "fark SS içindeyse yaramamış sayılır. Karşılaştırma hedef eğitim verisinin %10 ve %25’iyle tekrarlanır; "
            "A ve B ayrıca en iyi temel modeli geçmelidir.", keep_first=True)
 
-# ---------------------------------------------------------------- 5. iş planı
 t = T(20)
 cell(t, 1, 1, "Veri hattı (indirme, ızgara, bölünme, sızıntı denetimi); temel modeller; A için doğrulamada "
               "öğrenme oranı × gizli kanal araması (9 çalıştırma)")
@@ -119,13 +107,11 @@ cell(t, 2, 1, "Avrupa yakasında ön eğitim (B’nin kaynak modeli); seçilen A
 cell(t, 3, 1, "B1 ve B2, 3 tohum; veri miktarı deneyi (%10, %25); ek MLP ve U-Net; proje kliniği")
 cell(t, 4, 1, "Test kümesinde tek değerlendirme, hata analizi, rapor, video; GitHub deposu ve ALMS’ye yükleme")
 
-# ---------------------------------------------------------------- 6. riskler
 put(P(23), "(i) Hesaplama: ön eğitim ve 3 tohum ücretsiz Colab kotasını aşabilir → kaldığı yerden devam eden "
            "betiklerle Colab ve Kaggle’a bölünür, gerekirse gizli kanal küçültülür. (ii) Aktarım işe yaramayabilir → "
            "dürüstçe raporlanır, az veride fark sınanır; yedek kaynak Anadolu yakasının 2021–2023 verisiyle ön eğitim. "
            "(iii) Veri kalitesi → gözlem maskesi, maskeli kayıp, pencere filtresi; hava ve kaza bilgisi yok.")
 
-# ---------------------------------------------------------------- kaynakça
 refs = [
     "[1] İstanbul Büyükşehir Belediyesi, “Saatlik Trafik Yoğunluk Veri Seti,” İBB Açık Veri Portalı, 2025. "
     "[Çevrimiçi]. Erişim: https://data.ibb.gov.tr/dataset/hourly-traffic-density-data-set",
@@ -139,7 +125,7 @@ rp = [last]
 for r in refs[1:]:
     last = after(last, r)
     rp.append(last)
-for q in rp:                       # kaynakça küçük punto, sıkı aralık: 2 sayfa sınırı
+for q in rp:
     q.paragraph_format.space_after = Pt(2)
     q.paragraph_format.space_before = Pt(0)
     for r in q.runs:
@@ -152,7 +138,6 @@ for sec in d.sections:
             hp.runs[0].text = full
             for r in hp.runs[1:]:
                 r.text = ""
-# ---------------------------------------------------------------- yönergeleri sil (sondan başa)
 for i in (25, 22, 7, 5):
     drop(P(i))
 

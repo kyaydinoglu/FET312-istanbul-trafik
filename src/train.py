@@ -1,15 +1,3 @@
-"""Eğitim: A (sıfırdan), ön eğitim (kaynak), B (B1 başlık → B2 ince ayar), ek modeller.
-
-    python -m src.train --stage A        --seeds 0 1 2
-    python -m src.train --stage pretrain --seeds 0 1 2
-    python -m src.train --stage B        --seeds 0 1 2
-    python -m src.train --stage Bpart    --seeds 0 1 2   # kısmi ince ayar: B1'den, yalnızca cell2 + başlık
-    python -m src.train --stage unet|mlp --seeds 0 1 2
-    python -m src.train --stage A --fraction 0.1 --tag A_f10      # veri miktarı deneyi
-
-Her çalıştırma results/history/<tag>_s<seed>.csv (epoch başına kayıp ve doğrulama metrikleri),
-results/val_runs.csv (tohum başına özet) ve checkpoints/<tag>_s<seed>.pt yazar. Test kümesine dokunmaz.
-"""
 import argparse
 import csv
 import json
@@ -46,7 +34,6 @@ def masked_l1(pred, y, m):
 def loader(ds, cfg, shuffle, seed=0):
     g = torch.Generator()
     g.manual_seed(seed)
-    # Eğitim pencereleri yalnızca eğitim döneminin içinde karıştırılır; dönemler arası karışma yok.
     return DataLoader(ds, batch_size=cfg.batch_size, shuffle=shuffle, generator=g,
                       num_workers=cfg.num_workers, pin_memory=DEV.type == "cuda", drop_last=False)
 
@@ -71,7 +58,6 @@ def evaluate(model, dl, norm, ff, collect=False):
 
 
 def fit(model, train_dl, val_dl, norm, ff, groups, epochs, patience, cfg, log, start_epoch=0):
-    """Doğrulama MAE'sine göre erken durdurma; en iyi ağırlıklar geri yüklenir."""
     opt = torch.optim.Adam(groups, weight_decay=cfg.weight_decay)
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, factor=0.5, patience=2)
     scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
@@ -111,7 +97,7 @@ def save_run(tag, seed, model, log, val, extra):
     CKPT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(log).to_csv(RESULTS / "history" / f"{tag}_s{seed}.csv", index=False)
     torch.save(model.state_dict(), CKPT / f"{tag}_s{seed}.pt")
-    extra = {k: extra.get(k) for k in ("params", "trainable", "sec", "fraction")}   # sabit sütun sırası
+    extra = {k: extra.get(k) for k in ("params", "trainable", "sec", "fraction")}
     row = {"tag": tag, "seed": seed, **extra, **{f"val_{k}": v for k, v in sorted(val.items())}}
     f = RESULTS / "val_runs.csv"
     new = not f.exists()
@@ -139,11 +125,11 @@ def main():
     ff = free_flow(tgt, SPLITS["train"])
     if a.stage in ("pretrain", "B", "Bpart"):
         src = Grid(SOURCE.name)
-        norm = Normalizer(src, SOURCE_SPLITS["train"])       # B, önceden eğitilmiş modelin ön işlemesini kullanır
+        norm = Normalizer(src, SOURCE_SPLITS["train"])
     else:
         norm = Normalizer(tgt, SPLITS["train"])
     (RESULTS / f"norm_{tag}.json").write_text(json.dumps(norm.to_dict(), indent=2))
-    (RESULTS / f"cfg_{tag}.json").write_text(json.dumps(asdict(cfg), indent=2))   # test, modeli bununla kurar
+    (RESULTS / f"cfg_{tag}.json").write_text(json.dumps(asdict(cfg), indent=2))
 
     if a.stage == "pretrain":
         ff_src = free_flow(src, SOURCE_SPLITS["train"])
@@ -169,8 +155,6 @@ def main():
                 cfg.pretrain_epochs, cfg.patience, cfg, log)
             extra = {"params": count_params(model), "trainable": count_params(model, True)}
         elif a.stage == "Bpart":
-            # Raporda B2 (kısmi ince ayar). B1'in kaydedilmiş ağırlıklarından başlar (B3 ile aynı başlangıç),
-            # stem + cell1 donuk; yalnızca son ConvLSTM bloğu (cell2) ve başlık eğitilir.
             model = build_model("convlstm", cfg).to(DEV)
             model.load_state_dict(torch.load(CKPT / f"B1_s{seed}.pt", map_location=DEV))
             log = pd.read_csv(RESULTS / "history" / f"B1_s{seed}.csv").to_dict("records")
@@ -180,11 +164,10 @@ def main():
                                             {"params": model.head_parameters(), "lr": cfg.b2_lr_head}],
                 cfg.b2_epochs, cfg.patience, cfg, log, start_epoch=len(log))
             extra = {"params": count_params(model), "trainable": count_params(model, True)}
-        else:  # B
+        else:
             model = build_model("convlstm", cfg).to(DEV)
             model.load_state_dict(torch.load(CKPT / f"pretrain_s{seed}.pt", map_location=DEV))
-            model.reset_head()                                     # yeni başlık
-            # B1: gövde donuk, yalnızca başlık
+            model.reset_head()
             for p in model.body_parameters():
                 p.requires_grad = False
             b1_trainable = count_params(model, True)
@@ -194,7 +177,6 @@ def main():
             save_run(f"{tag}1", seed, model, log, v1, {"params": count_params(model), "trainable": b1_trainable,
                                                          "sec": round(time.time() - t0, 1),
                                                          "fraction": cfg.train_fraction})
-            # B2: tüm katmanlar çözülür, gövdeye küçük öğrenme oranı
             for p in model.body_parameters():
                 p.requires_grad = True
             fit(model, tdl, vdl, norm, ff, [{"params": model.body_parameters(), "lr": cfg.b2_lr_body},

@@ -1,9 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Rapor şablonundaki [Ö] bölümlerini doldurup proje önerisi .docx üretir.
-
-Kullanım:
-  .venv/bin/python -I tools/make_outline.py <sablon_tr.docx> <cikti.docx> [teslim_tarihi]
-"""
 import copy
 import sys
 
@@ -26,7 +21,6 @@ T = lambda i: Table(els[i], d)
 
 
 def set_par(p, text, color=BLACK):
-    """İlk koşunun biçimini koruyarak paragraf metnini değiştirir."""
     runs = p.runs
     if not runs:
         r = p.add_run(text)
@@ -48,7 +42,6 @@ def add_after(p, text, color=BLACK):
 
 
 def fill(p, texts):
-    """Paragrafı ilk metinle doldurur, kalanları ardına yeni paragraf olarak ekler."""
     set_par(p, texts[0])
     last = p
     for t in texts[1:]:
@@ -65,7 +58,6 @@ def is_gray(i):
     return bool(p.runs) and p.runs[0].font.color.type and str(p.runs[0].font.color.rgb) == GRAY
 
 
-# ---------------------------------------------------------------- Kapak
 set_par(P(0), "FET312 DERİN ÖĞRENME · FİNAL PROJESİ ÖNERİSİ", None)
 set_par(P(1), "Avrupa yakasında öğrenilen trafik dinamikleri, Anadolu yakasında "
               "sonraki 1–3 saatin hız tahminine aktarılabilir mi?")
@@ -94,7 +86,6 @@ cell(team, 1, 2, "Bireysel proje (öğretim üyesi onaylı): tüm çalışma")
 for row in list(team.rows)[2:]:
     row._tr.getparent().remove(row._tr)
 
-# ---------------------------------------------------------------- 1. Problem
 fill(P(24), [
     "Anadolu yakasındaki her ~1,2 × 0,6 km’lik geohash bölgesinin sonraki 1, 2 ve 3. saatteki "
     "ortalama hızını tahmin edeceğim; sonuç rota planlaması ve trafik yönetimi için kullanılabilir. "
@@ -118,7 +109,6 @@ fill(P(30), [
     "sayılacak; A ve B ayrıca en iyi temel modeli geçmelidir.",
 ])
 
-# ---------------------------------------------------------------- 2. Plan
 plan = T(33)
 rows = [
     ("10", "Proje önerisi teslimi (27 Kasım); veri indirme, alt küme ve ızgara dönüşümü; bölünmelerin kaydı; veri keşfi"),
@@ -136,7 +126,6 @@ fill(P(36), [
     "Proje bireyseldir (öğretim üyesi onaylı); tüm kod, not defterleri, rapor ve video bana aittir.",
 ])
 
-# ---------------------------------------------------------------- 3. İlgili çalışmalar
 fill(P(39), [
     "ConvLSTM [1], ızgara üzerindeki uzamsal-zamansal tahmin için önerildi ve A/B modellerimin "
     "temelidir. DCRNN [2] trafik hızını yol grafı üzerinde tahmin eder; İBB verisi geohash "
@@ -146,7 +135,6 @@ fill(P(39), [
     "yakadan yakaya küçük ölçekli, 3 tohumlu ve veri miktarı eğrili bir A/B karşılaştırmasıdır.",
 ])
 
-# ---------------------------------------------------------------- 4. Veri seti
 fill(P(43), [
     "Veriyi İBB, Açık Veri Portalı’nda “İBB Açık Veri Lisansı” ile yayımlıyor [6]. Şehir 6 "
     "karakterli geohash hücrelerine bölünmüş; her hücre-saat için tekil araç sayısı ve en "
@@ -189,7 +177,6 @@ fill(P(54), [
     "Hata analizinde yoğun ve seyrek hücreler ayrı raporlanacak.",
 ])
 
-# ---------------------------------------------------------------- 7. Modeller
 fill(P(78), [
     "(i) Son değer; (ii) mevsimsel naive: bir hafta önceki aynı saat; (iii) ridge regresyon: "
     "hücrenin son 12 saati + saat/gün kodları → 3 ufuk; (iv) hücre bazında küçük MLP. Ek "
@@ -199,7 +186,7 @@ set_par(P(80), "Her adımdaki harita küçük bir evrişimle gömülür, iki kat
                "12 saati işler ve son gizli durumdan evrişimli bir başlık 3 ufku birden "
                "üretir. Kayıp, gözlem maskesiyle ağırlıklandırılmış L1 (MAE) olacak.")
 a = T(81)
-a.rows[3]._tr.addnext(copy.deepcopy(a.rows[3]._tr))   # 5 katman satırı için bir satır ekle
+a.rows[3]._tr.addnext(copy.deepcopy(a.rows[3]._tr))
 for r, row in enumerate([
     ("Girdi", "12 × 6 × 64 × 40 (adım × kanal × H × W)", "—"),
     ("Conv2d(6, 16, 3, padding=1) + ReLU (her adımda)", "12 × 16 × 64 × 40", "880"),
@@ -221,7 +208,6 @@ for r, row in enumerate([
     for c, v in enumerate(row, start=1):
         cell(b, r, c, v)
 
-# ---------------------------------------------------------------- 8. Eğitim
 tr = T(89)
 for r, (va, vb) in enumerate([
     ("Maskeli L1 (MAE)", "aynı"),
@@ -243,7 +229,6 @@ fill(P(93), [
     "%25, %100’üyle. Test en sonda bir kez.",
 ])
 
-# ---------------------------------------------------------------- 11. Sınırlılıklar
 fill(P(120), [
     "Veri boyutu: CSV’ler parça parça okunup yalnızca ızgara hücreleri NumPy’ye yazılacak. "
     "Eksik hücreler: maske kanalı ve maskeli kayıp; eğitimde gözlem oranı < %50 olan hücreler "
@@ -252,7 +237,6 @@ fill(P(120), [
     "verisiyle zamansal ön eğitim. Tatil, hava ve kaza bilgisi yok; veri Ocak 2025’te bitiyor.",
 ])
 
-# ---------------------------------------------------------------- Kaynakça
 refs = [
     "[1] X. Shi, Z. Chen, H. Wang, D.-Y. Yeung, W.-K. Wong ve W.-C. Woo, “Convolutional LSTM "
     "network: A machine learning approach for precipitation nowcasting,” Proc. NeurIPS, 2015, "
@@ -275,19 +259,17 @@ last = P(129)
 for t in refs[1:]:
     last = add_after(last, t)
 
-# ---------------------------------------------------------------- Silinecekler
-drop = set(range(6, 21))                      # kullanım sayfası + özet
+drop = set(range(6, 21))
 drop |= {23, 26, 29, 35, 38, 42, 47, 53, 77, 92, 119, 128, 130}
-drop |= set(range(55, 75))                    # 5–6 (öneride yok)
-drop |= set(range(94, 118))                   # 9–10
-drop |= set(range(121, 127))                  # 12–13
-drop |= set(range(131, len(els)))             # ekler, kontrol listesi
+drop |= set(range(55, 75))
+drop |= set(range(94, 118))
+drop |= set(range(121, 127))
+drop |= set(range(131, len(els)))
 for i in sorted(drop, reverse=True):
     e = els[i]
     if e.getparent() is not None:
         e.getparent().remove(e)
 
-# Başlıklardaki “[Ö]” işaretlerini temizle
 for p in d.paragraphs:
     if "[Ö]" in p.text and p.style.name.startswith("Heading"):
         set_par(p, p.text.replace("[Ö]", "").rstrip(), None)

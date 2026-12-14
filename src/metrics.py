@@ -1,11 +1,9 @@
-"""MAE, RMSE, MAPE ve sıkışıklık F1; yalnızca gözlenen hücre-saatlerde, km/sa cinsinden."""
 import numpy as np
 
 from .config import CONGESTION_RATIO, HORIZON, MAPE_MIN_SPEED
 
 
 def free_flow(grid, train_period):
-    """Hücre başına serbest akış hızı = eğitim dönemindeki 95. yüzdelik."""
     s = grid.speed[grid.period_mask(*train_period)]
     with np.errstate(all="ignore"):
         ff = np.nanpercentile(s, 95, axis=0)
@@ -14,11 +12,10 @@ def free_flow(grid, train_period):
 
 class Metrics:
     def __init__(self, ff):
-        self.ff = ff                      # (H,W)
+        self.ff = ff
         self.s = {k: np.zeros(HORIZON) for k in ["ae", "se", "ape", "n", "n_ape", "tp", "fp", "fn"]}
 
     def update(self, pred, true, mask):
-        """pred/true/mask: (B, 3, H, W) numpy, km/sa."""
         m = mask > 0
         err = pred - true
         thr = CONGESTION_RATIO * self.ff

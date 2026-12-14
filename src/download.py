@@ -1,8 +1,3 @@
-"""İBB saatlik trafik yoğunluğu CSV'lerini indirir (yalnızca gereken aylar).
-
-    python -m src.download                 # Temmuz 2021 – Ocak 2025 (43 dosya, ~5 GB)
-    python -m src.download --months 202401 202402
-"""
 import argparse
 import re
 import time
@@ -47,7 +42,7 @@ def main():
         if dst.exists() and dst.stat().st_size > 0:
             continue
         tmp = dst.with_suffix(".part")
-        for attempt in range(6):                  # portal zaman zaman bağlantıyı kesiyor
+        for attempt in range(6):
             try:
                 fetch(urls[m], tmp, m)
                 break
@@ -60,7 +55,7 @@ def main():
 
 
 def fetch(url, tmp, m):
-    r = requests.get(url, stream=True, timeout=120)   # eski requests sürümleri "with" desteklemez
+    r = requests.get(url, stream=True, timeout=120)
     try:
         r.raise_for_status()
         total = int(r.headers.get("content-length", 0))
@@ -70,7 +65,7 @@ def fetch(url, tmp, m):
                 f.write(chunk)
                 done += len(chunk)
                 bar.update(len(chunk))
-        if total and done != total:                   # yarıda kesilen indirme
+        if total and done != total:
             raise requests.ConnectionError(f"eksik indirme: {done}/{total} bayt")
     finally:
         r.close()

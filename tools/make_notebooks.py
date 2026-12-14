@@ -1,4 +1,3 @@
-"""notebooks/ altındaki 4 not defterini üretir (yönergedeki adlandırmayla)."""
 import json
 from pathlib import Path
 
@@ -18,7 +17,7 @@ SETUP = [
     "    if not os.path.exists('/content/proje'):\n",
     "        # Depo gizliyse: Colab > Gizli anahtarlar (🔑) bölümüne GITHUB_TOKEN ekleyin (okuma izni yeterli)\n",
     "        try:\n",
-    "            tok = userdata.get('GITHUB_TOKEN') + '@'\n",
+    "            tok = 'x-access-token:' + userdata.get('GITHUB_TOKEN') + '@'\n",
     "        except Exception:\n",
     "            tok = ''\n",
     "        url = f'https://{tok}github.com/kyaydinoglu/FET312-istanbul-trafik.git'\n",
@@ -137,11 +136,39 @@ NB = {
 }
 
 
+def strip_comment(line):
+    q = None
+    for i, ch in enumerate(line):
+        if q:
+            if ch == q:
+                q = None
+        elif ch in "'\"":
+            q = ch
+        elif ch == "#":
+            return line[:i].rstrip()
+    return line
+
+
+def clean(cells):
+    out = []
+    for c in cells:
+        if c["cell_type"] != "code":
+            continue
+        src = "".join(c["source"]).split("\n")
+        keep = [strip_comment(l) if l.strip() else l for l in src]
+        keep = [l for l, o in zip(keep, src) if l.strip() or not o.strip()]
+        text = "\n".join(keep).strip("\n")
+        c["source"] = [l + "\n" for l in text.split("\n")]
+        c["source"][-1] = c["source"][-1].rstrip("\n")
+        out.append(c)
+    return out
+
+
 def main():
     out = ROOT / "notebooks"
     out.mkdir(exist_ok=True)
     for i, cells in NB.items():
-        nb = {"cells": cells, "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"},
+        nb = {"cells": clean(cells), "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3"},
                                            "accelerator": "GPU"}, "nbformat": 4, "nbformat_minor": 5}
         (out / f"{PREFIX}_{i}.ipynb").write_text(json.dumps(nb, indent=1, ensure_ascii=False), encoding="utf-8")
     print("yazıldı:", sorted(p.name for p in out.glob("*.ipynb")))

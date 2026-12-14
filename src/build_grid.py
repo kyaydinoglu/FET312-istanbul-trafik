@@ -1,14 +1,3 @@
-"""Aylık CSV'leri iki yakanın saatlik ızgara dizilerine dönüştürür.
-
-Çıktı: data/processed/{anadolu,avrupa}.npz
-    speed  (T, H, W) float16, gözlenmeyen hücre-saat = NaN   [km/sa]
-    count  (T, H, W) float16, tekil araç sayısı (gözlenmeyen = 0)
-    cells  (H, W)    bool, modele giren hücreler (doğru yaka + yeterli gözlem)
-    t0     ilk saat (ISO), lat_idx0 / lon_idx0: ızgara köşesinin geohash indeksleri
-
-    python -m src.build_grid               # gerçek veri
-    python -m src.build_grid --synthetic   # duman testi için sahte veri
-"""
 import argparse
 
 import numpy as np
@@ -21,7 +10,6 @@ _B32 = {c: i for i, c in enumerate("0123456789bcdefghjkmnpqrstuvwxyz")}
 
 
 def geohash_index(gh: str):
-    """Geohash → (enlem indeksi, boylam indeksi), her biri 15 bit (6 karakter)."""
     lat = lon = 0
     even = True
     for ch in gh:
@@ -51,7 +39,6 @@ def grid_shape(r: Region):
 
 
 def side_mask(r: Region):
-    """Hücre merkezinin Boğaz hattına göre doğru yakada olup olmadığı (tamponla)."""
     i0, j0, H, W = grid_shape(r)
     lat_c = (np.arange(i0, i0 + H) + 0.5) * DLAT - 90
     lon_c = (np.arange(j0, j0 + W) + 0.5) * DLON - 180
@@ -102,8 +89,7 @@ def build(r: Region, train_period):
 
 
 def finish(r, times, speed, count, train_period):
-    # Satır 0 = güney; görselleştirmede kuzey üstte olsun diye ters çevrilmez, çizimde origin="lower".
-    speed[(speed < 0) | (speed > 200)] = np.nan          # fiziksel olmayan değerler
+    speed[(speed < 0) | (speed > 200)] = np.nan
     tr = (times >= train_period[0]) & (times < train_period[1])
     obs_rate = np.isfinite(speed[tr]).mean(0)
     cells = side_mask(r) & (obs_rate >= MIN_OBS_RATE)
@@ -118,7 +104,6 @@ def finish(r, times, speed, count, train_period):
 
 
 def synthetic(r: Region, train_period, seed=0):
-    """Gerçek veriye benzeyen sahte ızgara: günlük/haftalık döngü + yerel sıkışıklık + eksikler."""
     rng = np.random.default_rng(seed)
     _, _, H, W = grid_shape(r)
     times = hours(r)

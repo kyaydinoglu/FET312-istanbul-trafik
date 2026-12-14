@@ -1,19 +1,12 @@
-"""Rapor şekilleri: öğrenme eğrileri, veri miktarı eğrisi, tahmin–gerçek, en büyük hatalar.
-
-    python -m src.plots curves A B             # results/fig_curves.png
-    python -m src.plots curves_mean            # results/fig_curves_mean.png (A, B1, B2, B3; 3 tohum ort. ± SS)
-    python -m src.plots fraction               # results/fig_fraction.png (A_f10, B_f10, ... etiketleri)
-    python -m src.plots errors B2              # test sonrası: fig_pred_true.png + largest_errors.csv
-"""
 import sys
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-from .config import HORIZON, RESULTS, SPLITS, TARGET  # noqa: E402
+from .config import HORIZON, RESULTS, SPLITS, TARGET
 
 
 def curves(tags):
@@ -35,8 +28,6 @@ def curves(tags):
     fig.savefig(RESULTS / "fig_curves.png", dpi=150)
 
 
-# Kod etiketi → rapordaki senaryo adı. "B2" etiketi tarihsel olarak tam ince ayardır (raporda B3);
-# kısmi ince ayar sonradan "Bpart" etiketiyle eklendi (raporda B2).
 NAMES = {"A": "A (sıfırdan)", "B1": "B1 (yalnızca başlık)", "Bpart": "B2 (kısmi: cell2 + başlık)",
          "B2": "B3 (tam ince ayar)"}
 
@@ -50,8 +41,6 @@ def _mean_hist(tag):
 
 
 def curves_mean():
-    """A ve her B senaryosu için eğitim/doğrulama kaybı ve doğrulama MAE (3 tohum ort. ± SS).
-    B2 ve B3, B1'in 5. epoch sonundaki ağırlıklarından devam eder (epoch 1–5 = B1)."""
     tags = [t for t in ("A", "B1", "Bpart", "B2") if _mean_hist(t) is not None]
     fig = plt.figure(figsize=(12, 7))
     gs = fig.add_gridspec(2, 3)
@@ -82,8 +71,8 @@ def curves_mean():
 
 def fraction():
     v = pd.read_csv(RESULTS / "val_runs.csv")
-    v = v[v["tag"].str.match(r"^(A|B)(_f\d+_?)?\d?$")]                 # A, B1, B2 ve _fNN sürümleri
-    v["model"] = v["tag"].str.replace(r"_f\d+_?", "", regex=True)       # A_f10 → A, B_f10_2 → B2
+    v = v[v["tag"].str.match(r"^(A|B)(_f\d+_?)?\d?$")]
+    v["model"] = v["tag"].str.replace(r"_f\d+_?", "", regex=True)
     g = v.groupby(["model", "fraction"])["val_mae"].agg(["mean", "std"]).reset_index()
     fig, ax = plt.subplots(figsize=(5, 4))
     for m, d in g.groupby("model"):
@@ -111,7 +100,6 @@ def errors(tag):
         ax[h].set(xlabel="gerçek (km/sa)", ylabel="tahmin (km/sa)", title=f"{h + 1} saat sonrası")
     fig.tight_layout()
     fig.savefig(RESULTS / "fig_pred_true.png", dpi=150)
-    # En büyük 30 hata: ne zaman, nerede
     err = np.where(m, np.abs(pred - true), -1)
     flat = np.argsort(err.ravel())[::-1][:30]
     k, h, i, j = np.unravel_index(flat, err.shape)
@@ -120,9 +108,8 @@ def errors(tag):
                   "gercek": true[k, h, i, j], "tahmin": pred[k, h, i, j],
                   "mutlak_hata": err[k, h, i, j], "saat": t.hour, "gun": t.day_name()}
                  ).to_csv(RESULTS / f"largest_errors_{tag}.csv", index=False)
-    # Saat ve gün bazında MAE
-    hrs = (np.asarray(g.times[starts].hour)[:, None] + np.arange(HORIZON)) % 24       # (N,3)
-    abs_err = np.where(m, np.abs(pred - true), np.nan)            # (N,3,H,W)
+    hrs = (np.asarray(g.times[starts].hour)[:, None] + np.arange(HORIZON)) % 24
+    abs_err = np.where(m, np.abs(pred - true), np.nan)
     by = [np.nanmean(abs_err[hrs == hh]) if (hrs == hh).any() else np.nan for hh in range(24)]
     fig, ax = plt.subplots(figsize=(6, 3))
     ax.bar(range(24), by)

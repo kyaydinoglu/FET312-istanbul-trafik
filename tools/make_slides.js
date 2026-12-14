@@ -1,6 +1,3 @@
-// Sunum slaytları + konuşma metni (notlar) üretir.
-// Kullanım: NODE_PATH=<pptxgenjs klasörü> node tools/make_slides.js <apply_theme.js yolu>
-// Çıktı: docs/sunum/KadirYigitAydinoglu_20040301009_Group2_FET312_Presentation.pptx ve video_senaryosu.md
 const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -24,7 +21,7 @@ const THEME = {
 const HEX = { navy: "16324F", amber: "D9822B", teal: "0B7A75", grey: "6B7A8F", light: "EEF2F5", line: "D5DCE3", ink: "1B2333" };
 
 const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE"; // 13.333 × 7.5
+pres.layout = "LAYOUT_WIDE";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.author = "Kadir Yiğit Aydınoğlu";
 pres.title = "FET312 final projesi — İstanbul trafik hızı tahmini";
@@ -74,7 +71,6 @@ function stat(s, x, y, big, small, color) {
 const CHART_TXT = { catAxisLabelColor: HEX.ink, valAxisLabelColor: HEX.grey, catAxisLabelFontSize: 13, valAxisLabelFontSize: 12,
   catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", titleFontFace: "+mn-lt" };
 
-// 1 ---------------------------------------------------------------- kapak
 section("Giriş");
 {
   const s = slide("KAPAK", "Anadolu yakasında trafik hızını tahmin etmek: sıfırdan mı, aktarım öğrenmesiyle mi?",
@@ -88,7 +84,6 @@ section("Giriş");
   ], { placeholder: "body" });
 }
 
-// 2 ---------------------------------------------------------------- soru ve veri
 {
   const s = slide("ICERIK", "Soru: Avrupa yakasında öğrenilen bilgi Anadolu’ya taşınır mı?",
     "Araştırma sorum şu: Avrupa yakasında önceden eğitilmiş bir ConvLSTM, Anadolu yakasında sonraki bir ila üç saatin hız haritasını, yalnızca Anadolu verisiyle sıfırdan eğitilen aynı modelden daha düşük hatayla tahmin eder mi? Ve hedef veri azaldığında bu fark büyür mü? " +
@@ -101,7 +96,6 @@ section("Giriş");
   s.addImage({ path: R("eda/fig_maps.png"), x: 0.9, y: 3.35, w: 11.5, h: 11.5 * 434 / 1500, altText: "Anadolu yakası hız haritaları: gece 03, sabah 08, akşam 18 ve gözlem oranı" });
 }
 
-// 3 ---------------------------------------------------------------- veri hazırlama
 section("Yöntem");
 {
   const s = slide("ICERIK", "Veri hazırlama: zamana göre bölünme, sızıntı yok",
@@ -109,7 +103,6 @@ section("Yöntem");
     "Avrupa yakasındaki ön eğitim verisi Temmuz 2021'de başlıyor ve Anadolu'nun doğrulama dönemi başlamadan bitiyor; yani ön eğitim test dönemini hiç görmüyor. " +
     "İki yakayı Boğaz hattına göre ayırdım ve aradaki bir hücrelik şeridi atadım; kodda kaynak ve hedef hücrelerin kesişmediğini assert ile sınıyorum. " +
     "Normalleştirme istatistikleri yalnızca eğitim döneminden hesaplanıyor. Ayrıca şehrin neredeyse boş olduğu saatler var; hedef saatleri dolu olmayan ve girdi saatlerinin dörtte birinden fazlası eksik olan pencereleri dışarıda bıraktım. Kayıp, yalnızca gözlenen hücrelerde hesaplanan maskeli L1.");
-  // zaman çizelgesi: 2021-07 … 2025-02 (43 ay) → x 1.6 … 12.4
   const x0 = 1.9, W = 10.6, m = (y, mo) => x0 + W * (((y - 2021) * 12 + (mo - 7)) / 43);
   const bar = (row, a, b, color, label, name) => {
     s.addShape(pres.shapes.RECTANGLE, { x: m(...a), y: row, w: m(...b) - m(...a), h: 0.5, fill: { color }, line: { color: "FFFFFF", width: 1 }, objectName: name });
@@ -138,7 +131,6 @@ section("Yöntem");
   });
 }
 
-// 4 ---------------------------------------------------------------- modeller
 {
   const s = slide("ICERIK", "Aynı ConvLSTM, iki eğitim yolu",
     "Her iki model de aynı mimariyi kullanıyor. Girdi 12 saatlik, altı kanallı bir harita dizisi. Önce bir evrişim katmanı kanalları 16'ya çıkarıyor, sonra gizli boyutu 64 olan iki ConvLSTM hücresi zamanı işliyor, en sonda bir evrişim başlığı üç ufuk için hız haritası üretiyor. Toplam yaklaşık 518 bin parametre. " +
@@ -168,7 +160,6 @@ section("Yöntem");
   ], { x: 6.2, y: 4.35, w: 6.3, h: 2.2 });
 }
 
-// 5 ---------------------------------------------------------------- temel modeller ve arama
 {
   const s = slide("ICERIK", "Temel modeller ve doğrulamada ayar seçimi",
     "Karşılaştırmanın anlamlı olması için önce basit temel modeller kurdum. En güçlüsü mevsimsel naive: bir hafta önceki aynı saatin hızını tahmin olarak veriyor ve doğrulamada 4,16 kilometre ortalama mutlak hata yapıyor. Ek olarak hücre bazında küçük bir MLP ve uzamsal karşılaştırma için bir U-Net de eğittim. " +
@@ -192,7 +183,6 @@ section("Yöntem");
   txt(s, "Tüm seçimler yalnızca doğrulama kümesiyle yapıldı; test kümesi en sonda bir kez kullanıldı.", { x: 0.6, y: 5.3, w: 5.6, h: 0.8, fontSize: 14, color: HEX.grey, italic: true });
 }
 
-// 6 ---------------------------------------------------------------- öğrenme eğrileri
 section("Sonuçlar");
 {
   const s = slide("ICERIK", "Öğrenme eğrileri: aşırı öğrenme yok, B2 hızla yetişiyor",
@@ -203,7 +193,6 @@ section("Sonuçlar");
   txt(s, "B’nin kaybı kaynak normalleştirmesiyle ölçülür; modeller arası karşılaştırma için sağdaki MAE (km/sa) kullanılır.", { x: 0.6, y: 6.15, w: 12.1, h: 0.5, fontSize: 14, color: HEX.grey, italic: true });
 }
 
-// 7 ---------------------------------------------------------------- test karşılaştırması
 {
   const s = slide("ICERIK", "Test sonuçları: tam veride B2 ≈ A",
     "Şimdi test kümesi, yani Ekim 2024 ile Ocak 2025 arası; bu küme yalnızca bir kez kullanıldı. " +
@@ -225,7 +214,6 @@ section("Sonuçlar");
   stat(s, 8.8, 4.7, "3,45", "U-Net: en düşük MAE, ~8 kat hızlı eğitim", HEX.teal);
 }
 
-// 8 ---------------------------------------------------------------- veri miktarı
 {
   const s = slide("ICERIK", "Hedef veri azaldıkça aktarım öğrenmesi kazanıyor",
     "Araştırma sorusunun ikinci yarısı için aynı deneyi eğitim verisinin yüzde 10'u ve yüzde 25'iyle tekrarladım; kısıtlı veri dönemi doğrulamaya en yakın aylardan alındı, doğrulama ve test kümeleri aynı kaldı. " +
@@ -248,7 +236,6 @@ section("Sonuçlar");
   stat(s, 8.8, 4.7, "−0,03", "tam veride — anlamlı değil", HEX.grey);
 }
 
-// 9 ---------------------------------------------------------------- hata analizi
 {
   const s = slide("ICERIK", "Tipik hatalar: aykırı ölçümler, gece ve akşam zirvesi",
     "Hata analizinde B2'nin tohum sıfır tahminlerine baktım. Üstteki grafik tahmin ile gerçeği karşılaştırıyor; noktalar köşegene yakın, ancak model 120 kilometrenin üstünü hiç tahmin etmiyor ve en düşük hızları biraz yukarı çekiyor; bu, L1 kaybıyla eğitilen bir modelden beklenen bir ortalamaya çekilme. " +
@@ -263,7 +250,6 @@ section("Sonuçlar");
   s.addImage({ path: R("fig_mae_by_hour_B2.png"), x: 8.3, y: 4.6, w: 4.4, h: 2.2, altText: "B2 test MAE, günün saatine göre" });
 }
 
-// 10 --------------------------------------------------------------- sonuç
 section("Sonuç");
 {
   const s = slide("KAPAK", "Sonuç: aktarım öğrenmesi, veri azken işe yarıyor",

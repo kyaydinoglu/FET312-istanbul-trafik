@@ -1,6 +1,4 @@
 #!/bin/bash
-# Veri miktarı deneyi: A ve B, hedef eğitim döneminin son %10 ve %25'iyle (3 tohum).
-# Ayarlar ve bütçe tam veriyle aynı; B aynı ön eğitimli modelleri (pretrain_s*.pt) kullanır.
 cd "$(dirname "$0")/.."
 for f in 10 25; do
   fr=$(python -c "print($f/100)")

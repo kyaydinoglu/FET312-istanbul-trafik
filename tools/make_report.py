@@ -1,12 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Final raporunu (docx) şablondan üretir; sayıları ve şekilleri results/ klasöründen okur.
-
-Kullanım:
-  .venv/bin/python -I tools/make_report.py <sablon_tr.docx> <cikti.docx> <results_klasoru> [teslim_tarihi]
-
-Sonuç dosyası henüz yoksa ilgili yere sarı vurgulu "⟨SONUÇ BEKLENİYOR⟩" yazılır; eğitimler
-bitince betik yeniden çalıştırılır. Yorum gerektiren birkaç paragraf ⟨YORUM⟩ ile işaretlidir.
-"""
 import copy
 import json
 import sys
@@ -32,7 +24,6 @@ P = lambda i: Paragraph(els[i], d)
 T = lambda i: Table(els[i], d)
 
 
-# ---------------------------------------------------------------- yardımcılar
 def set_par(p, text, color=BLACK):
     runs = p.runs
     r = p.add_run(text) if not runs else runs[0]
@@ -72,7 +63,6 @@ def add_rows(t, n, like=1):
 
 
 def add_cols(t, n, widths):
-    """Tabloya sağdan n sütun ekler (son hücre kopyalanır) ve sütun genişliklerini (twip) ayarlar."""
     for row in t.rows:
         last = row._tr.findall(qn("w:tc"))[-1]
         for _ in range(n):
@@ -99,7 +89,6 @@ def small(t, pt=8.5):
 
 
 def picture_in(t, path, width=6.3):
-    """Şablondaki şekil yer tutucu tablosuna resmi koyar."""
     p = t.cell(0, 0).paragraphs[0]
     if Path(path).exists():
         set_par(p, "")
@@ -109,7 +98,6 @@ def picture_in(t, path, width=6.3):
 
 
 def picture_after(p, path, caption, width=6.3):
-    """Paragraftan sonra resim + gri başlık ekler; başlık paragrafını döndürür."""
     img = add_after(p, "")
     if Path(path).exists():
         img.runs[0].add_picture(str(path), width=Inches(width))
@@ -129,7 +117,6 @@ def read_csv(name):
 
 
 def tr(x, nd=2, sign=False):
-    """Türkçe ondalık: 3,33"""
     return (f"{x:+.{nd}f}" if sign else f"{x:.{nd}f}").replace(".", ",").replace("-", "−")
 
 
@@ -146,7 +133,6 @@ def num(x):
     return f"{int(x):,}".replace(",", ".")
 
 
-# ---------------------------------------------------------------- sonuçları oku
 runs = read_csv("val_runs.csv")
 base_val = read_csv("val_baselines_and_models.csv")
 test = read_csv("test_baselines_and_models.csv")
@@ -185,7 +171,6 @@ def test_cell(name, col, nd=2):
     return base_cell(name, col, test, nd)
 
 
-# ---------------------------------------------------------------- kapak
 set_par(P(0), "FET312 DERİN ÖĞRENME · FİNAL PROJESİ RAPORU", None)
 set_par(P(1), "Avrupa yakasında öğrenilen trafik dinamikleri, Anadolu yakasında "
               "sonraki 1–3 saatin hız tahminine aktarılabilir mi?")
@@ -210,7 +195,6 @@ cell(team, 1, 2, "Bireysel proje (öğretim üyesi onaylı): tüm çalışma")
 for row in list(team.rows)[2:]:
     row._tr.getparent().remove(row._tr)
 
-# ---------------------------------------------------------------- özet
 a_m, b2_m, b2_sd, a_sd = mean_of("A"), mean_of("B2"), sd_of("B2"), sd_of("A")
 sn = base_cell("seasonal_naive", "mae", test) if test is not None else None
 if test is not None and "B2" in set(test["model"]) and "A" in set(test["model"]):
@@ -233,7 +217,6 @@ else:
     summary = PENDING
 fill(P(20), [summary])
 
-# ---------------------------------------------------------------- 1. problem
 fill(P(24), [
     "Anadolu yakasındaki her ~1,2 × 0,6 km’lik geohash bölgesinin sonraki 1, 2 ve 3. saatteki ortalama hızını "
     "tahmin ettim; böyle bir tahmin rota planlaması, toplu taşıma ve trafik yönetimi için kullanılabilir. Problem "
@@ -253,7 +236,6 @@ fill(P(30), [
     "ortalama MAE’si A’dan 3 tohumun SS’sinden büyük farkla düşükse aktarım işe yaramış sayılır; A ve B ayrıca en "
     "iyi temel modeli geçmelidir."])
 
-# ---------------------------------------------------------------- 2. plan
 plan = T(33)
 for r, (w, txt) in enumerate([
     ("10", "Veri indirme (43 aylık CSV), ızgara dönüşümü, bölünmeler, veri keşfi"),
@@ -271,7 +253,6 @@ fill(P(36), [
     "defterleri: …_FET312_1 (veri), …_2 (temel modeller ve A), …_3 (B, ek modeller, veri miktarı), …_4 (test ve "
     "hata analizi)."])
 
-# ---------------------------------------------------------------- 3. ilgili çalışmalar
 fill(P(39), [
     "ConvLSTM [1], ızgara üzerindeki uzamsal-zamansal tahmin için önerildi ve A/B modellerimin temelidir. DCRNN "
     "[2] trafik hızını yol grafı üzerinde tahmin eder; İBB verisi geohash hücreleri olarak geldiği için ızgarayı "
@@ -280,7 +261,6 @@ fill(P(39), [
     "aktarımı inceledi. Bu proje, aynı fikri İBB verisinde yakadan yakaya, aynı mimari ve bütçeyle, 3 tohum ve bir "
     "veri miktarı eğrisiyle sınar."])
 
-# ---------------------------------------------------------------- 4. veri seti
 tr_n = splits["target"]["train"]["n_windows"] if splits else 7398
 va_n = splits["target"]["val"]["n_windows"] if splits else 2127
 te_n = splits["target"]["test"]["n_windows"] if splits else 2647
@@ -324,7 +304,6 @@ fill(P(54), [
     "örneklem yanlı olabilir (ör. belirli bir navigasyon uygulamasının kullanıcıları). Gece ve çevre ilçelerde az "
     "araç gürültülü ortalama verir; bu yüzden hata analizinde saat ve hücre yoğunluğuna göre ayrım yaptım."])
 
-# ---------------------------------------------------------------- 5. veri keşfi
 picture_in(T(57), ROOT / "results/eda/fig_maps.png")
 set_par(P(58), "Şekil 1. Anadolu yakası ızgarası: üç saat için ortalama hız haritası ve eğitim dönemindeki gözlem "
                "oranı (yalnızca modele giren 803 hücre).", None)
@@ -341,7 +320,6 @@ fill(P(64), [
     "12 girdi saatinin 9’undan azı doluysa pencereyi kullanmadım; kural tüm modellere aynı uygulanır. Eğitim "
     "döneminde %50’den az gözlenen hücreler ızgaradan çıkarıldı. Kısayol olabilecek kimlik sütunu kullanılmadı."])
 
-# ---------------------------------------------------------------- 6. veri hazırlama
 normf = R / "norm_A.json"
 norm_txt = ""
 if normf.exists():
@@ -361,7 +339,6 @@ fill(P(74), [
     "Yığın boyutu 16. Eğitim pencereleri yalnızca eğitim döneminin içinde karıştırıldı; doğrulama ve test "
     "pencereleri sırayla okundu. Kayıp yalnızca gözlenen hedef hücrelerde hesaplandı (maskeli L1)."])
 
-# ---------------------------------------------------------------- 7. modeller
 fill(P(78), [
     "(i) Son değer: her hücrenin son gözlenen hızı; (ii) mevsimsel naive: bir hafta önceki aynı saat; (iii) ridge "
     "regresyon: hücrenin son 12 saatlik hızı ve maskesi + zaman kodları → 3 ufuk, tüm hücrelerde ortak ağırlıklar; "
@@ -396,7 +373,6 @@ for r, row in enumerate([
     for c, v in enumerate(row):
         cell(b, r, c, v)
 
-# ---------------------------------------------------------------- 8. eğitim
 trt = T(89)
 for r, (va, vb) in enumerate([
     ("Maskeli L1 (MAE)", "aynı"),
@@ -423,7 +399,6 @@ fill(P(93), [
     "mimariyi ve öğrenme oranını kullandı; hedef veride A ile aynı 20 epoch bütçesi B1 ve B2 arasında 5/15 "
     "bölündü. Ön eğitimin süresi ayrıca raporlandı. Test kümesi bu kararların hiçbirinde kullanılmadı."])
 
-# ---------------------------------------------------------------- 9. sonuçlar
 picture_in(T(96), R / "fig_curves_mean.png", width=6.3)
 set_par(P(97), "Şekil 3. A ve B (epoch 1–5 B1, 6–20 B2) için eğitim/doğrulama kaybı ve doğrulama MAE’si (3 tohum ortalaması ± SS). B’nin kaybı kaynak normalleştirmesiyle ölçüldüğünden A ile karşılaştırma MAE üzerinden yapılır; tohum başına eğriler results/fig_curves.png.", None)
 set_par(P(98), "Üç tohumda da doğrulama kaybı eğitim kaybının altında kaldı ve son epoch’lara kadar düşmeye devam etti; aşırı öğrenme görülmedi. Erken durdurma A için 18–20., B2 için (B1 dahil) 18–20. epoch’u seçti; yani modeller bütçe sınırında, hafifçe eksik öğrenmiş durumda. B2 ilk 5 epoch’ta (yalnızca başlık eğitilirken) A’dan yavaş ilerledi, gövde açıldıktan sonra hızla yetişti ve 20. epoch’ta A ile aynı düzeye geldi. B1’in doğrulama MAE’si 3,83’te kaldı: Avrupa yakasında öğrenilen gövde, yalnızca yeni başlıkla Anadolu yakasına yeterince uyum sağlayamadı.")
@@ -440,7 +415,7 @@ def dk(tag, plus=None):
     return tr(sec.mean() / 60, 1) + " dk"
 
 
-rows = [  # ad, eğitilebilir, donuk, epoch / süre, kod etiketi (doğrulama/test)
+rows = [
     ("Mevsimsel naive", "0", "—", "—", "seasonal_naive"),
     ("Ridge regresyon", "84", "—", "—", "linear_ridge"),
     ("MLP (hücre bazında)", "9.027", "yok", "20 / " + dk("mlp"), "mlp"),
@@ -509,7 +484,6 @@ if a_m is not None and b2_m is not None:
 else:
     set_par(P(107), PENDING)
 
-# ---------------------------------------------------------------- 10. hata analizi
 picture_in(T(110), R / "fig_pred_true.png")
 set_par(P(111), "Şekil 5. Seçilen modelin (B2, tohum 0) test kümesinde tahmin–gerçek dağılımı, ufuk başına.", None)
 cap6 = picture_after(P(114), R / "fig_mae_by_hour_B2.png",
@@ -517,7 +491,6 @@ cap6 = picture_after(P(114), R / "fig_mae_by_hour_B2.png",
 set_par(P(114), "Testteki en büyük 30 hatanın 16’sı yalnızca iki hücrede (ızgarada (38, 17) ve (49, 28) çevresi) toplandı. Bu hatalarda gerçek değer çoğunlukla 130 km/sa’in üstünde (18/30; en yüksek 199 km/sa) ve gece saatlerinde; büyük olasılıkla tek bir aracın ölçüme yansıdığı aykırı değerler. Ters yönde, (38, 17) hücresinde bir pazar öğleden sonra 12 km/sa gerçek hıza karşı ~110 km/sa tahmin edildi; ani bir kapanma ya da kaza olabilir. 30 hatanın 12’si A’da da aynı hücre ve saatte görülüyor, yani bu hatalar modele değil veriye bağlı. Saate göre MAE (Şekil 6) gece 02–04 arasında (az araç, seyrek ölçüm) ve 18:00 akşam zirvesinde en yüksek, öğle saatlerinde en düşük.")
 set_par(P(117), "Araştırma sorusunun yanıtı veri miktarına bağlı. Bir yıllık Anadolu yakası verisiyle, Avrupa yakasında ön eğitilmiş ConvLSTM (B2) sıfırdan eğitilen modelden (A) ölçülebilir biçimde iyi değil: doğrulamada fark −0,006, testte +0,028 km/sa ve tohum SS’si içinde. Hedef verisi %25 ve %10’a indiğinde B2 her tohumda A’yı geçiyor ve fark 0,10 ve 0,25 km/sa’e çıkıyor. Yalnızca başlığı eğitmek (B1) yetmiyor; gövdenin de hedef yakaya uyarlanması gerekiyor. Ayrıca aynı veriyle eğitilen U-Net, her iki ConvLSTM’den biraz daha iyi (test 3,449) ve yaklaşık 8 kat hızlı; bu çalışmada zamansal yinelemeli yapı, uzamsal kodlayıcı-çözücüye üstünlük sağlamadı.")
 
-# ---------------------------------------------------------------- 11–13
 fill(P(120), [
     "Sonuçları sınırlayanlar: (i) tek şehir ve tek veri kaynağı; ölçümün hangi araçlardan geldiği bilinmiyor; "
     "(ii) bazı hücrelerde 130 km/sa’i aşan aykırı ölçümler var ve temizlenmedi; bütün şehrin boş olduğu saatler pencereleri azalttı ve test döneminin bir kısmını (Aralık 2024) dışarıda "
@@ -533,7 +506,6 @@ fill(P(123), [
     "(küçük çıktı dosyaları), docs/ (öneri ve rapor). Veri ve ağırlıklar depoya konmadı."])
 set_par(P(126), "İBB saatlik trafik verisiyle Anadolu yakasında 1–3 saat sonrasının hız haritasını tahmin eden ConvLSTM, en iyi temel modeli (mevsimsel naive) testte %22 daha düşük MAE ile geçti (4,48 → 3,49 km/sa). Avrupa yakasında ön eğitim, bir yıllık hedef veriyle anlamlı bir kazanç sağlamadı; ancak hedef verisi %10’a indiğinde hatayı 0,25 km/sa azalttı. Bu nedenle aktarım öğrenmesi, yeni sensör ağı kurulan ya da verisi kısa olan bölgeler için daha değerli. U-Net’in ConvLSTM’den hem iyi hem hızlı olması, sonraki çalışmada mimari karşılaştırmanın genişletilmesi gerektiğini gösteriyor.")
 
-# ---------------------------------------------------------------- kaynakça
 refs = [
     "[1] X. Shi, Z. Chen, H. Wang, D.-Y. Yeung, W.-K. Wong ve W.-C. Woo, “Convolutional LSTM network: A machine "
     "learning approach for precipitation nowcasting,” Proc. NeurIPS, 2015, ss. 802–810.",
@@ -554,7 +526,6 @@ last = P(129)
 for t in refs[1:]:
     last = add_after(last, t)
 
-# ---------------------------------------------------------------- ekler
 if search is not None and len(search):
     lines = ["Ek A. A modeli hiperparametre araması (tohum 0, ≤ 12 epoch, sabır 3; doğrulama):"]
     for _, rr in search.sort_values("val_mae").iterrows():
@@ -564,10 +535,9 @@ if search is not None and len(search):
 else:
     fill(P(132), [PENDING])
 
-# ---------------------------------------------------------------- sil
 drop = set(range(6, 18)) | {19, 23, 26, 29, 35, 38, 42, 47, 53, 60, 63, 67, 70, 73, 77, 92, 103, 106, 113, 116,
                              119, 122, 125, 128, 130}
-drop |= set(range(133, len(els)))     # kontrol listesi
+drop |= set(range(133, len(els)))
 for i in sorted(drop, reverse=True):
     e = els[i]
     if e.getparent() is not None:
