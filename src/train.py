@@ -3,6 +3,7 @@
     python -m src.train --stage A        --seeds 0 1 2
     python -m src.train --stage pretrain --seeds 0 1 2
     python -m src.train --stage B        --seeds 0 1 2
+    python -m src.train --stage Bpart    --seeds 0 1 2   # kısmi ince ayar: B1'den, yalnızca cell2 + başlık
     python -m src.train --stage unet|mlp --seeds 0 1 2
     python -m src.train --stage A --fraction 0.1 --tag A_f10      # veri miktarı deneyi
 
@@ -123,7 +124,7 @@ def save_run(tag, seed, model, log, val, extra):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True, choices=["A", "pretrain", "B", "unet", "mlp"])
+    ap.add_argument("--stage", required=True, choices=["A", "pretrain", "B", "Bpart", "unet", "mlp"])
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--tag")
     ap.add_argument("--fraction", type=float, default=1.0)
@@ -136,7 +137,7 @@ def main():
 
     tgt = Grid(TARGET.name)
     ff = free_flow(tgt, SPLITS["train"])
-    if a.stage in ("pretrain", "B"):
+    if a.stage in ("pretrain", "B", "Bpart"):
         src = Grid(SOURCE.name)
         norm = Normalizer(src, SOURCE_SPLITS["train"])       # B, önceden eğitilmiş modelin ön işlemesini kullanır
     else:
@@ -166,6 +167,18 @@ def main():
             model = build_model("convlstm", cfg).to(DEV)
             fit(model, tdl, vdl, norm, ff_src, [{"params": model.parameters(), "lr": cfg.lr}],
                 cfg.pretrain_epochs, cfg.patience, cfg, log)
+            extra = {"params": count_params(model), "trainable": count_params(model, True)}
+        elif a.stage == "Bpart":
+            # Raporda B2 (kısmi ince ayar). B1'in kaydedilmiş ağırlıklarından başlar (B3 ile aynı başlangıç),
+            # stem + cell1 donuk; yalnızca son ConvLSTM bloğu (cell2) ve başlık eğitilir.
+            model = build_model("convlstm", cfg).to(DEV)
+            model.load_state_dict(torch.load(CKPT / f"B1_s{seed}.pt", map_location=DEV))
+            log = pd.read_csv(RESULTS / "history" / f"B1_s{seed}.csv").to_dict("records")
+            for n, p in model.named_parameters():
+                p.requires_grad = n.startswith(("cell2.", "head."))
+            fit(model, tdl, vdl, norm, ff, [{"params": list(model.cell2.parameters()), "lr": cfg.b2_lr_body},
+                                            {"params": model.head_parameters(), "lr": cfg.b2_lr_head}],
+                cfg.b2_epochs, cfg.patience, cfg, log, start_epoch=len(log))
             extra = {"params": count_params(model), "trainable": count_params(model, True)}
         else:  # B
             model = build_model("convlstm", cfg).to(DEV)

@@ -1,6 +1,7 @@
 """Rapor şekilleri: öğrenme eğrileri, veri miktarı eğrisi, tahmin–gerçek, en büyük hatalar.
 
     python -m src.plots curves A B             # results/fig_curves.png
+    python -m src.plots curves_mean            # results/fig_curves_mean.png (A, B1, B2, B3; 3 tohum ort. ± SS)
     python -m src.plots fraction               # results/fig_fraction.png (A_f10, B_f10, ... etiketleri)
     python -m src.plots errors B2              # test sonrası: fig_pred_true.png + largest_errors.csv
 """
@@ -32,6 +33,51 @@ def curves(tags):
     ax[1].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(RESULTS / "fig_curves.png", dpi=150)
+
+
+# Kod etiketi → rapordaki senaryo adı. "B2" etiketi tarihsel olarak tam ince ayardır (raporda B3);
+# kısmi ince ayar sonradan "Bpart" etiketiyle eklendi (raporda B2).
+NAMES = {"A": "A (sıfırdan)", "B1": "B1 (yalnızca başlık)", "Bpart": "B2 (kısmi: cell2 + başlık)",
+         "B2": "B3 (tam ince ayar)"}
+
+
+def _mean_hist(tag):
+    hs = [pd.read_csv(f).set_index("epoch") for f in sorted((RESULTS / "history").glob(f"{tag}_s*.csv"))]
+    if not hs:
+        return None
+    c = pd.concat(hs, keys=range(len(hs)))
+    return c.groupby(level=1).agg(["mean", "std"])
+
+
+def curves_mean():
+    """A ve her B senaryosu için eğitim/doğrulama kaybı ve doğrulama MAE (3 tohum ort. ± SS).
+    B2 ve B3, B1'in 5. epoch sonundaki ağırlıklarından devam eder (epoch 1–5 = B1)."""
+    tags = [t for t in ("A", "B1", "Bpart", "B2") if _mean_hist(t) is not None]
+    fig = plt.figure(figsize=(12, 7))
+    gs = fig.add_gridspec(2, 3)
+    ax = [fig.add_subplot(gs[i // 3, i % 3]) for i in range(len(tags))]
+    ax.append(fig.add_subplot(gs[1, len(tags) - 3:]) if len(tags) > 3 else fig.add_subplot(gs[1, :]))
+    col = {"A": "C0", "B1": "C2", "Bpart": "C1", "B2": "C3"}
+    for i, t in enumerate(tags):
+        h = _mean_hist(t)
+        a = ax[i]
+        for k, sty in (("train_loss", "--"), ("val_loss", "-")):
+            m, sd = h[(k, "mean")], h[(k, "std")].fillna(0)
+            a.plot(h.index, m, sty, color=col[t], label="eğitim" if k == "train_loss" else "doğrulama")
+            a.fill_between(h.index, m - sd, m + sd, color=col[t], alpha=.15)
+        if t in ("Bpart", "B2"):
+            a.axvline(5.5, color="grey", lw=.8, ls=":")
+        a.set(title=NAMES[t], xlabel="epoch", ylabel="maskeli L1 (std.)" if i % 3 == 0 else None)
+        a.grid(alpha=.3)
+        a.legend(fontsize=7)
+        m, sd = h[("val_mae", "mean")], h[("val_mae", "std")].fillna(0)
+        ax[-1].plot(h.index, m, color=col[t], label=NAMES[t])
+        ax[-1].fill_between(h.index, m - sd, m + sd, color=col[t], alpha=.15)
+    ax[-1].set(title="Doğrulama MAE", xlabel="epoch", ylabel="km/sa", ylim=(3.2, 4.4))
+    ax[-1].grid(alpha=.3)
+    ax[-1].legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(RESULTS / "fig_curves_mean.png", dpi=150)
 
 
 def fraction():
@@ -87,5 +133,5 @@ def errors(tag):
 
 if __name__ == "__main__":
     cmd, *rest = sys.argv[1:]
-    {"curves": lambda: curves(rest or ["A", "B1", "B2"]), "fraction": fraction,
+    {"curves": lambda: curves(rest or ["A", "B1", "Bpart", "B2"]), "curves_mean": curves_mean, "fraction": fraction,
      "errors": lambda: errors(rest[0] if rest else "B2")}[cmd]()

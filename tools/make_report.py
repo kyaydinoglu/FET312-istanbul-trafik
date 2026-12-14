@@ -16,7 +16,7 @@ import docx
 import pandas as pd
 from docx.enum.text import WD_COLOR_INDEX
 from docx.oxml.ns import qn
-from docx.shared import Inches, RGBColor
+from docx.shared import Inches, Pt, RGBColor
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
@@ -69,6 +69,33 @@ def cell(t, r, c, text):
 def add_rows(t, n, like=1):
     for _ in range(n):
         t.rows[like]._tr.addnext(copy.deepcopy(t.rows[like]._tr))
+
+
+def add_cols(t, n, widths):
+    """Tabloya sağdan n sütun ekler (son hücre kopyalanır) ve sütun genişliklerini (twip) ayarlar."""
+    for row in t.rows:
+        last = row._tr.findall(qn("w:tc"))[-1]
+        for _ in range(n):
+            last.addnext(copy.deepcopy(last))
+    grid = t._tbl.tblGrid
+    for _ in range(n):
+        grid.append(copy.deepcopy(grid.findall(qn("w:gridCol"))[-1]))
+    for g, w in zip(grid.findall(qn("w:gridCol")), widths):
+        g.set(qn("w:w"), str(w))
+    for row in t.rows:
+        for tc, w in zip(row._tr.findall(qn("w:tc")), widths):
+            tcw = tc.get_or_add_tcPr().find(qn("w:tcW"))
+            if tcw is not None:
+                tcw.set(qn("w:w"), str(w))
+                tcw.set(qn("w:type"), "dxa")
+
+
+def small(t, pt=8.5):
+    for row in t.rows:
+        for c in row.cells:
+            for par in c.paragraphs:
+                for r in par.runs:
+                    r.font.size = Pt(pt)
 
 
 def picture_in(t, path, width=6.3):
@@ -169,7 +196,8 @@ for r, v in enumerate([
     "Regresyon (çok adımlı tahminleme: 1, 2 ve 3 saat sonrası)",
     "İBB Saatlik Trafik Yoğunluk Veri Seti [6], İBB Açık Veri Portalı, İBB Açık Veri Lisansı",
     "İki katmanlı ConvLSTM (gizli kanal 64) + evrişimli başlık; yalnızca Anadolu yakası verisiyle, rastgele ağırlıklardan",
-    "Aynı ConvLSTM; Avrupa yakasında kendi ön eğitimim → Anadolu yakasında B1 (yalnızca yeni başlık), B2 (ince ayar)",
+    "Aynı ConvLSTM; Avrupa yakasında kendi ön eğitimim → Anadolu yakasında B1 (yalnızca yeni başlık), "
+    "B2 (kısmi ince ayar: son ConvLSTM bloğu + başlık), B3 (tam ince ayar)",
     "https://github.com/kyaydinoglu/FET312-istanbul-trafik",
     "⟨YouTube bağlantısı⟩",
     DATE,
@@ -358,11 +386,14 @@ for r, row in enumerate([
 set_par(P(84), "A ile aynı mimari Avrupa yakasında önceden eğitildi; aktarımda çıktı başlığı yeniden başlatıldı. "
                "Parametre sayıları PyTorch ile sayıldı.")
 b = T(85)
+add_rows(b, 1, like=2)
 for r, row in enumerate([
-    ("Yalnızca yeni başlık; gömme ve iki ConvLSTM donmuş", "37.123 / 517.747", "1e-3"),
-    ("Tüm katmanlar çözüldü (B1’in sonundan devam)", "517.747 / 517.747", "gövde 1e-4, başlık 1e-3"),
+    ("B1. Öznitelik çıkarma", "Yalnızca yeni başlık; gömme ve iki ConvLSTM donmuş", "37.123 / 517.747", "1e-3"),
+    ("B2. Kısmi ince ayar", "B1’den devam; son ConvLSTM (cell2) + başlık çözüldü, gömme ve cell1 donmuş",
+     "332.291 / 517.747", "cell2 1e-4, başlık 1e-3"),
+    ("B3. Tam ince ayar", "B1’den devam; tüm katmanlar çözüldü", "517.747 / 517.747", "gövde 1e-4, başlık 1e-3"),
 ], start=1):
-    for c, v in enumerate(row, start=1):
+    for c, v in enumerate(row):
         cell(b, r, c, v)
 
 # ---------------------------------------------------------------- 8. eğitim
@@ -393,27 +424,68 @@ fill(P(93), [
     "bölündü. Ön eğitimin süresi ayrıca raporlandı. Test kümesi bu kararların hiçbirinde kullanılmadı."])
 
 # ---------------------------------------------------------------- 9. sonuçlar
-picture_in(T(96), R / "fig_curves_mean.png")
+picture_in(T(96), R / "fig_curves_mean.png", width=6.3)
 set_par(P(97), "Şekil 3. A ve B (epoch 1–5 B1, 6–20 B2) için eğitim/doğrulama kaybı ve doğrulama MAE’si (3 tohum ortalaması ± SS). B’nin kaybı kaynak normalleştirmesiyle ölçüldüğünden A ile karşılaştırma MAE üzerinden yapılır; tohum başına eğriler results/fig_curves.png.", None)
 set_par(P(98), "Üç tohumda da doğrulama kaybı eğitim kaybının altında kaldı ve son epoch’lara kadar düşmeye devam etti; aşırı öğrenme görülmedi. Erken durdurma A için 18–20., B2 için (B1 dahil) 18–20. epoch’u seçti; yani modeller bütçe sınırında, hafifçe eksik öğrenmiş durumda. B2 ilk 5 epoch’ta (yalnızca başlık eğitilirken) A’dan yavaş ilerledi, gövde açıldıktan sonra hızla yetişti ve 20. epoch’ta A ile aynı düzeye geldi. B1’in doğrulama MAE’si 3,83’te kaldı: Avrupa yakasında öğrenilen gövde, yalnızca yeni başlıkla Anadolu yakasına yeterince uyum sağlayamadı.")
 vt = T(100)
-rows = [
-    ("Mevsimsel naive", "0", base_cell("seasonal_naive", "mae"), base_cell("seasonal_naive", "rmse"), "—"),
-    ("Ridge regresyon", "84", base_cell("linear_ridge", "mae"), base_cell("linear_ridge", "rmse"), "—"),
-    ("MLP (hücre bazında)", "9.027", val_cell("mlp", "mae"), val_cell("mlp", "rmse"), ms(model_runs("mlp")["sec"] / 60, 1) + " dk" if model_runs("mlp") is not None else PENDING),
-    ("U-Net (ek)", "487.747", val_cell("unet", "mae"), val_cell("unet", "rmse"), ms(model_runs("unet")["sec"] / 60, 1) + " dk" if model_runs("unet") is not None else PENDING),
-    ("A. Sıfırdan (ConvLSTM)", "517.747", val_cell("A", "mae"), val_cell("A", "rmse"), ms(model_runs("A")["sec"] / 60, 1) + " dk" if model_runs("A") is not None else PENDING),
-    ("B1. Aktarım, yalnızca başlık", "37.123", val_cell("B1", "mae"), val_cell("B1", "rmse"), "—"),
-    ("B2. Aktarım, ince ayar", "517.747", val_cell("B2", "mae"), val_cell("B2", "rmse"), ms(model_runs("B2")["sec"] / 60, 1) + " dk" if model_runs("B2") is not None else PENDING),
+
+
+def dk(tag, plus=None):
+    r = model_runs(tag)
+    if r is None:
+        return PENDING
+    sec = r["sec"].reset_index(drop=True)
+    if plus is not None and model_runs(plus) is not None:
+        sec = sec + model_runs(plus)["sec"].reset_index(drop=True)
+    return tr(sec.mean() / 60, 1) + " dk"
+
+
+rows = [  # ad, eğitilebilir, donuk, epoch / süre, kod etiketi (doğrulama/test)
+    ("Mevsimsel naive", "0", "—", "—", "seasonal_naive"),
+    ("Ridge regresyon", "84", "—", "—", "linear_ridge"),
+    ("MLP (hücre bazında)", "9.027", "yok", "20 / " + dk("mlp"), "mlp"),
+    ("U-Net (ek)", "487.747", "yok", "20 / " + dk("unet"), "unet"),
+    ("A. Sıfırdan (ConvLSTM)", "517.747", "yok", "20 / " + dk("A"), "A"),
+    ("B1. Yalnızca başlık", "37.123", "gömme, cell1, cell2", "5 / " + dk("B1"), "B1"),
+    ("B2. Kısmi ince ayar", "332.291", "gömme, cell1", "5 + 15 / " + dk("Bpart", plus="B1"), "Bpart"),
+    ("B3. Tam ince ayar", "517.747", "yok", "5 + 15 / " + dk("B2"), "B2"),
 ]
+
+
+def vcell(tag, col):
+    return base_cell(tag, col, nd=3) if tag in ("seasonal_naive", "linear_ridge") else val_cell(tag, col, 3)
+
+
+def mean_val(tag, col, df):
+    if df is None or tag not in set(df["model"]):
+        return None
+    return float(df[df["model"] == tag][col].mean())
+
+
+add_cols(vt, 2, [1750, 950, 1400, 1150, 1370, 1370, 1370])
 add_rows(vt, len(rows) - 4, like=1)
-set_par(vt.cell(0, 2).paragraphs[0], "MAE km/sa (ort. ± SS)", RGBColor(0xFF, 0xFF, 0xFF))
-set_par(vt.cell(0, 3).paragraphs[0], "RMSE km/sa (ort. ± SS)", RGBColor(0xFF, 0xFF, 0xFF))
-for r, row in enumerate(rows, start=1):
-    for c, v in enumerate(row):
+heads = ["Model", "Eğitilebilir param.", "Dondurulan katmanlar", "Epoch / süre", "Doğr. MAE",
+         "Test MAE", "Test RMSE"]
+for c, h in enumerate(heads):
+    set_par(vt.cell(0, c).paragraphs[0], h, RGBColor(0xFF, 0xFF, 0xFF))
+vals = {}
+for r, (name, tp, fr, ep, tag) in enumerate(rows, start=1):
+    cells = [name, tp, fr, ep, vcell(tag, "mae"), test_cell(tag, "mae", 3), test_cell(tag, "rmse", 3)]
+    for c, v in enumerate(cells):
         cell(vt, r, c, v)
-set_par(P(101), "Tablo 4. Doğrulama sonuçları (3 tohum; temel modeller deterministik). Süre, hedef verideki "
-                "eğitimdir; B2 süresi B1’i de içerir, ön eğitim hariçtir.", None)
+    vdf = base_val if tag in ("seasonal_naive", "linear_ridge") else (
+        runs[runs.tag == tag].rename(columns={"tag": "model", "val_mae": "mae"}) if runs is not None else None)
+    vals[r] = [mean_val(tag, "mae", vdf), mean_val(tag, "mae", test), mean_val(tag, "rmse", test)]
+for k, c in enumerate((4, 5, 6)):
+    cand = {r: v[k] for r, v in vals.items() if v[k] is not None}
+    if cand:
+        rb = min(cand, key=cand.get)
+        for run in vt.cell(rb, c).paragraphs[0].runs:
+            run.font.bold = True
+small(vt)
+set_par(P(101), "Tablo 4. Karşılaştırma tablosu (3 tohum ortalaması ± SS; temel modeller deterministik). MAE ve "
+                "RMSE km/sa; her sütunda en iyi değer kalın. Epoch: hedef verideki bütçe (B2 ve B3 için B1’in 5 "
+                "epoch’u dahil); süre T4 GPU’da tohum başına, ön eğitim (~25 dk) hariç.", None)
 if test is not None:
     tt = ("Test kümesinde (bir kez) ortalama MAE / RMSE / F1: mevsimsel naive "
           f"{test_cell('seasonal_naive', 'mae')} / {test_cell('seasonal_naive', 'rmse')} / {test_cell('seasonal_naive', 'f1')}; "

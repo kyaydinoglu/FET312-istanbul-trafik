@@ -2,6 +2,7 @@
 
     python -m src.evaluate --split val              # temel modeller doğrulamada + tohum özetleri
     python -m src.evaluate --split test --final     # en sonda, bir kez (results/TEST_USED oluşur)
+    python -m src.evaluate --split test --final --add Bpart   # sonradan eklenen B2 (kısmi) senaryosu, bir kez
 
 Test için hangi modellerin kullanılacağı results/selected.json dosyasında yazılır, örn.
     {"models": ["A", "B1", "B2"]}
@@ -111,7 +112,8 @@ def model_predict(tag, seed, split):
         norm = Normalizer(Grid(SOURCE.name), SOURCE_SPLITS["train"])
     else:
         norm = Normalizer(tgt, SPLITS["train"])
-    run = tag[:-1] if tag.startswith("B") else tag        # B1/B2 (ve B_f10_1/2) aynı B çalıştırmasının ayarlarını paylaşır
+    # B1/B2/Bpart (ve B_f10_1/2) aynı B çalıştırmasının ayarlarını paylaşır
+    run = (tag[:-1] if "_" in tag else "B") if tag.startswith("B") else tag
     cfg = TrainCfg(**json.loads((RESULTS / f"cfg_{run}.json").read_text()))
     name = "convlstm" if tag[0] in "AB" else tag
     model = build_model(name, cfg).to(DEV)
@@ -136,9 +138,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["val", "test"], required=True)
     ap.add_argument("--final", action="store_true", help="test için zorunlu onay")
+    ap.add_argument("--add", nargs="+", help="test kullanıldıktan sonra eklenen yeni senaryo(lar); "
+                    "yalnızca daha önce testte değerlendirilmemiş modeller, her biri bir kez")
     ap.add_argument("--seeds", type=int, nargs="+", default=TrainCfg().seeds)
     a = ap.parse_args()
     flag = RESULTS / "TEST_USED"
+    if a.split == "test" and a.final and a.add:
+        return add_to_test(a.add, a.seeds)
     if a.split == "test":
         if not a.final:
             raise SystemExit("Test kümesi yalnızca en sonda, --final ile bir kez kullanılır.")
@@ -179,6 +185,31 @@ def main():
         df = pd.concat([df, v[[c for c in v.columns if c in df.columns or c in ("params", "trainable", "sec")]]])
     s = summarize(df)
     s.to_csv(RESULTS / f"{a.split}_summary.csv")
+    print(s[["mae", "rmse", "mape", "f1"]])
+
+
+def add_to_test(tags, seeds):
+    """Test zaten kullanıldıktan sonra eklenen senaryoyu (B2 kısmi ince ayar) bir kez değerlendirir.
+    Daha önce test edilmiş hiçbir model yeniden çalıştırılmaz; seçim yalnızca doğrulamaya dayanır."""
+    old = pd.read_csv(RESULTS / "test_baselines_and_models.csv")
+    tgt = Grid(TARGET.name)
+    ff = free_flow(tgt, SPLITS["train"])
+    starts = window_starts(tgt, *SPLITS["test"])
+    rows = []
+    for tag in tags:
+        flag = RESULTS / f"TEST_USED_{tag}"
+        if tag in set(old["model"]) or flag.exists():
+            raise SystemExit(f"{tag} testte zaten değerlendirildi.")
+        for seed in seeds:
+            pred = model_predict(tag, seed, "test")
+            rows.append({"model": tag, "seed": seed, **score(pred, tgt, starts, ff)})
+            if seed == 0:
+                np.savez_compressed(RESULTS / f"test_preds_{tag}.npz", pred=pred.astype(np.float16), starts=starts)
+        flag.write_text(pd.Timestamp.now().isoformat())
+    df = pd.concat([old, pd.DataFrame(rows)])
+    df.to_csv(RESULTS / "test_baselines_and_models.csv", index=False)
+    s = summarize(df)
+    s.to_csv(RESULTS / "test_summary.csv")
     print(s[["mae", "rmse", "mape", "f1"]])
 
 
