@@ -135,7 +135,7 @@ section("Yöntem");
   const s = slide("ICERIK", "Aynı ConvLSTM, iki eğitim yolu",
     "Her iki model de aynı mimariyi kullanıyor. Girdi 12 saatlik, altı kanallı bir harita dizisi. Önce bir evrişim katmanı kanalları 16'ya çıkarıyor, sonra gizli boyutu 64 olan iki ConvLSTM hücresi zamanı işliyor, en sonda bir evrişim başlığı üç ufuk için hız haritası üretiyor. Toplam yaklaşık 518 bin parametre. " +
     "A modeli rastgele ağırlıklarla başlıyor ve yalnızca Anadolu verisiyle 20 epoch eğitiliyor. " +
-    "B modeli önce Avrupa yakasında, iki buçuk yıllık veride beş epoch ön eğitim görüyor. Sonra başlık sıfırlanıyor. B1 aşamasında gövde donuk, yalnızca 37 bin parametrelik başlık beş epoch eğitiliyor. B2 aşamasında tüm ağ açılıyor ve 15 epoch daha eğitiliyor; gövdeye on kat küçük öğrenme oranı veriyorum ki ön eğitimde öğrenilenler hemen bozulmasın. " +
+    "B modeli önce Avrupa yakasında, iki buçuk yıllık veride beş epoch ön eğitim görüyor. Sonra başlık sıfırlanıyor ve aynı başlangıç noktasından üç senaryo deniyorum. B1'de gövde donuk, yalnızca 37 bin parametrelik yeni başlık beş epoch eğitiliyor. B2 ve B3, B1'in ağırlıklarından devam ediyor ve 15 epoch daha eğitiliyor: B2'de yalnızca son ConvLSTM bloğu ve başlık açık, 332 bin parametre; B3'te ise tüm ağ açık. Gövdeye on kat küçük öğrenme oranı veriyorum ki ön eğitimde öğrenilenler hemen bozulmasın. " +
     "Adil karşılaştırma için hedef veride A ve B'nin toplam bütçesi aynı: 20 epoch. Her model üç tohumla eğitildi ve sonuçları ortalama artı eksi standart sapma olarak veriyorum.");
   const steps = [["Girdi", "12 sa × 6 kanal\n64 × 40"], ["Stem", "Conv 3×3\n6 → 16"], ["ConvLSTM × 2", "gizli 64\n(gövde)"], ["Başlık", "Conv → 3 ufuk\n37.123 param."], ["Çıktı", "1–3 sa sonra\nhız haritası"]];
   steps.forEach(([h, b], i) => {
@@ -154,8 +154,9 @@ section("Yöntem");
   txt(s, "B · aktarım öğrenmesi", { x: 6.2, y: 3.75, w: 6.3, h: 0.45, fontSize: 20, bold: true, color: HEX.amber });
   bullets(s, [
     "Ön eğitim: Avrupa yakası, Tem 2021 – Mar 2024, 5 epoch",
-    "B1: gövde donuk, yeni başlık 5 epoch (37 bin param.)",
-    "B2: tüm ağ 15 epoch; gövde 1e-4, başlık 1e-3",
+    "B1: gövde donuk, yeni başlık 5 epoch (37 bin)",
+    "B2: B1’den; son ConvLSTM + başlık, 15 epoch (332 bin)",
+    "B3: B1’den; tüm ağ, 15 epoch (518 bin); gövde 1e-4",
     "Hedef bütçe A ile aynı: 5 + 15 = 20 epoch",
   ], { x: 6.2, y: 4.35, w: 6.3, h: 2.2 });
 }
@@ -185,24 +186,23 @@ section("Yöntem");
 
 section("Sonuçlar");
 {
-  const s = slide("ICERIK", "Öğrenme eğrileri: aşırı öğrenme yok, B2 hızla yetişiyor",
-    "Solda kayıp, sağda doğrulama MAE'si var; çizgiler üç tohumun ortalaması, gölge standart sapma. " +
-    "Doğrulama kaybı eğitim kaybının altında kalıyor ve son epoch'lara kadar düşmeye devam ediyor; yani aşırı öğrenme yok, hatta modeller bütçe sınırında hafifçe eksik öğrenmiş. Erken durdurma çoğunlukla 18 ile 20. epoch'u seçti. B'nin kaybı farklı bir ölçekte, bu yüzden asıl karşılaştırma sağdaki MAE. " +
-    "Sağda turuncu B eğrisinin ilk beş epoch'ta, yani yalnızca başlık eğitilirken A'nın gerisinde kaldığını görüyorsunuz. Noktalı çizgide gövde açılınca hızla yetişiyor ve 20. epoch'ta A ile aynı yerde, yaklaşık 3,33'te bitiyor. Her iki model de ikinci epoch'tan itibaren mevsimsel naive'in altında.");
-  s.addImage({ path: path.join(OUT, "egriler.png"), x: 0.6, y: 1.35, w: 12.1, h: 12.1 * 919 / 2400, altText: "A ve B için kayıp ve doğrulama MAE eğrileri" });
-  txt(s, "B’nin kaybı kaynak normalleştirmesiyle ölçülür; modeller arası karşılaştırma için sağdaki MAE (km/sa) kullanılır.", { x: 0.6, y: 6.15, w: 12.1, h: 0.5, fontSize: 14, color: HEX.grey, italic: true });
+  const s = slide("ICERIK", "Öğrenme eğrileri: aşırı öğrenme yok, B3 A’ya yetişiyor",
+    "Her model için eğitim ve doğrulama kaybı ayrı panelde, sağ altta da ana ölçüt olan doğrulama MAE'si var; çizgiler üç tohumun ortalaması, gölge standart sapma. " +
+    "Hiçbir modelde aşırı öğrenme yok: doğrulama kaybı eğitim kaybının altında kalıyor ve aradaki fark açılmıyor. En iyi epoch çoğunlukla 17 ile 20 arası; modeller bütçe sınırında hafifçe eksik öğrenmiş. " +
+    "MAE grafiğinde yeşil B1 ilk beş epoch'ta A'nın gerisinde ve 3,83'te kalıyor. Gövde açılınca B3 hızla yetişiyor ve A ile aynı yerde, yaklaşık 3,34'te bitiyor. Yalnızca son bloğu açan B2 ise 3,41'de, ikisinin biraz gerisinde kalıyor.");
+  s.addImage({ path: R("fig_curves_mean.png"), x: 1.75, y: 1.3, w: 9.8, h: 9.8 * 1050 / 1800, altText: "A, B1, B2, B3 için kayıp ve doğrulama MAE eğrileri" });
 }
 
 {
-  const s = slide("ICERIK", "Test sonuçları: tam veride B2 ≈ A",
+  const s = slide("ICERIK", "Test sonuçları: B3 ≈ A, B2 ve B1 geride",
     "Şimdi test kümesi, yani Ekim 2024 ile Ocak 2025 arası; bu küme yalnızca bir kez kullanıldı. " +
-    "Grafikte üç tohumun ortalama test MAE'si var. Mevsimsel naive 4,48. ConvLSTM A 3,51 ile bunu yaklaşık yüzde 22 geçiyor. B2 3,49, yani A'dan yalnızca 0,03 daha iyi; bu fark tohumlar arasındaki standart sapmanın içinde, dolayısıyla anlamlı saymıyorum. Yalnızca başlığı eğitilen B1 ise 3,95 ile açıkça geride: Avrupa'da öğrenilen gövde, uyarlanmadan Anadolu'ya yetmiyor. " +
-    "İlginç bir sonuç da U-Net'in 3,45 ile en iyi model olması; üstelik yaklaşık sekiz kat daha hızlı eğitiliyor. Test hataları doğrulamadan biraz yüksek, ama mevsimsel naive de benzer biçimde kötüleştiği için bunu Ekim–Ocak döneminin daha değişken trafiğine bağlıyorum. RMSE ve MAPE'de sıralama aynı; sıkışıklık F1'inde de ilk üç U-Net, B2 ve A.");
-  const labels = ["Mevsimsel naive", "MLP", "B1 (başlık)", "A (sıfırdan)", "B2 (ince ayar)", "U-Net (ek)"];
-  const vals = [4.483, 4.189, 3.946, 3.513, 3.485, 3.449];
+    "Grafikte üç tohumun ortalama test MAE'si var. Mevsimsel naive 4,48. ConvLSTM A 3,51 ile bunu yaklaşık yüzde 22 geçiyor. Doğrulamaya göre en iyi B senaryosu tam ince ayar, yani B3: 3,49, A'dan yalnızca 0,03 daha iyi; bu fark tohumlar arasındaki standart sapmanın içinde, dolayısıyla anlamlı saymıyorum. Yalnızca son bloğu açan B2 3,54 ile biraz geride, yalnızca başlığı eğitilen B1 ise 3,95 ile açıkça geride. Yani ağın ne kadarı uyarlanırsa sonuç o kadar iyi: Avrupa'da öğrenilen ilk katmanlar Anadolu'ya olduğu gibi uymuyor. " +
+    "İlginç bir sonuç da U-Net'in 3,45 ile en iyi model olması; üstelik yaklaşık sekiz kat daha hızlı eğitiliyor. Test hataları doğrulamadan biraz yüksek, ama mevsimsel naive de benzer biçimde kötüleştiği için bunu Ekim–Ocak döneminin daha değişken trafiğine bağlıyorum. RMSE ve MAPE'de sıralama aynı; sıkışıklık F1'inde de ilk iki U-Net ve B3.");
+  const labels = ["Mevsimsel naive", "MLP", "B1 (yalnızca başlık)", "B2 (kısmi ince ayar)", "A (sıfırdan)", "B3 (tam ince ayar)", "U-Net (ek)"];
+  const vals = [4.483, 4.189, 3.946, 3.541, 3.513, 3.485, 3.449];
   s.addChart(pres.charts.BAR, [{ name: "Test MAE", labels, values: vals }], Object.assign({
     x: 0.6, y: 1.35, w: 7.6, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin",
-    chartColors: ["A9B8C8", "A9B8C8", "E8B98A", HEX.navy, HEX.amber, HEX.teal],
+    chartColors: ["A9B8C8", "A9B8C8", "E8B98A", "E8B98A", HEX.navy, HEX.amber, HEX.teal],
     varyColors: true,
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", dataLabelFontSize: 13, dataLabelColor: HEX.ink,
     valAxisMinVal: 3.0, valAxisMaxVal: 4.8, valAxisMajorUnit: 0.3, valAxisLabelFormatCode: "0.0",
@@ -210,18 +210,18 @@ section("Sonuçlar");
     showTitle: true, title: "Test MAE (km/sa, 3 tohum ort.; eksen 3,0’dan başlar)", titleFontSize: 14, titleColor: HEX.grey,
   }, CHART_TXT));
   stat(s, 8.8, 1.5, "%22", "A’nın mevsimsel naive’den daha düşük test MAE’si", HEX.navy);
-  stat(s, 8.8, 3.1, "0,03", "B2’nin A’ya üstünlüğü — tohum SS’si (~0,03) içinde", HEX.amber);
+  stat(s, 8.8, 3.1, "0,03", "B3’ün A’ya üstünlüğü — tohum SS’si (~0,03) içinde", HEX.amber);
   stat(s, 8.8, 4.7, "3,45", "U-Net: en düşük MAE, ~8 kat hızlı eğitim", HEX.teal);
 }
 
 {
   const s = slide("ICERIK", "Hedef veri azaldıkça aktarım öğrenmesi kazanıyor",
     "Araştırma sorusunun ikinci yarısı için aynı deneyi eğitim verisinin yüzde 10'u ve yüzde 25'iyle tekrarladım; kısıtlı veri dönemi doğrulamaya en yakın aylardan alındı, doğrulama ve test kümeleri aynı kaldı. " +
-    "Grafik test MAE'sini gösteriyor. Tam veride iki çizgi neredeyse üst üste. Veri azaldıkça A hızla kötüleşiyor: yüzde 10'da 4,16. B2 ise 3,90'da kalıyor. Fark yüzde 25'te 0,10, yüzde 10'da 0,25 kilometre ve her üç tohumda da aynı yönde; standart sapmanın birkaç katı. " +
+    "Grafik test MAE'sini gösteriyor. Tam veride iki çizgi neredeyse üst üste. Veri azaldıkça A hızla kötüleşiyor: yüzde 10'da 4,16. Tam ince ayarlı B3 ise 3,90'da kalıyor. Fark yüzde 25'te 0,10, yüzde 10'da 0,25 kilometre ve her üç tohumda da aynı yönde; standart sapmanın birkaç katı. " +
     "Yani ön eğitim bir tür veri yerine geçiyor: Anadolu'da yalnızca bir aylık veri olsa, Avrupa'da öğrenilen trafik dinamikleri belirgin bir kazanç sağlıyor; bir yıllık veri olduğunda ise model bunları kendisi öğrenebiliyor.");
   s.addChart(pres.charts.LINE, [
     { name: "A (sıfırdan)", labels: ["%10", "%25", "%100"], values: [4.155, 3.788, 3.513] },
-    { name: "B2 (ön eğitim + ince ayar)", labels: ["%10", "%25", "%100"], values: [3.904, 3.685, 3.485] },
+    { name: "B3 (ön eğitim + tam ince ayar)", labels: ["%10", "%25", "%100"], values: [3.904, 3.685, 3.485] },
   ], Object.assign({
     x: 0.6, y: 1.35, w: 7.6, h: 5.3, chartColors: [HEX.navy, HEX.amber], lineSize: 3, lineDataSymbol: "circle", lineDataSymbolSize: 9,
     showValue: false,
@@ -231,34 +231,34 @@ section("Sonuçlar");
     showTitle: true, title: "Test MAE (km/sa) — hedef eğitim verisi oranına göre", titleFontSize: 14, titleColor: HEX.grey,
     showCatAxisTitle: true, catAxisTitle: "Anadolu eğitim verisinin kullanılan kısmı", catAxisTitleFontSize: 13, catAxisTitleColor: HEX.grey,
   }, CHART_TXT));
-  stat(s, 8.8, 1.5, "−0,25", "%10 veride B2 − A (test MAE, km/sa)", HEX.amber);
-  stat(s, 8.8, 3.1, "−0,10", "%25 veride B2 − A", HEX.amber);
+  stat(s, 8.8, 1.5, "−0,25", "%10 veride B3 − A (test MAE, km/sa)", HEX.amber);
+  stat(s, 8.8, 3.1, "−0,10", "%25 veride B3 − A", HEX.amber);
   stat(s, 8.8, 4.7, "−0,03", "tam veride — anlamlı değil", HEX.grey);
 }
 
 {
   const s = slide("ICERIK", "Tipik hatalar: aykırı ölçümler, gece ve akşam zirvesi",
-    "Hata analizinde B2'nin tohum sıfır tahminlerine baktım. Üstteki grafik tahmin ile gerçeği karşılaştırıyor; noktalar köşegene yakın, ancak model 120 kilometrenin üstünü hiç tahmin etmiyor ve en düşük hızları biraz yukarı çekiyor; bu, L1 kaybıyla eğitilen bir modelden beklenen bir ortalamaya çekilme. " +
+    "Hata analizinde en iyi A modelinin ve en iyi B senaryosu B3'ün tohum sıfır tahminlerine baktım. Soldaki grafik tahmin ile gerçeği karşılaştırıyor, üstte A, altta B3; iki model de aynı biçimde yanılıyor: noktalar köşegene yakın, ancak 120 kilometrenin üstü hiç tahmin edilmiyor ve en düşük hızlar biraz yukarı çekiliyor; bu, L1 kaybıyla eğitilen bir modelden beklenen bir ortalamaya çekilme. " +
     "En büyük 30 hatanın yarısından fazlası yalnızca iki hücrede toplanıyor ve çoğunda gerçek hız 130 ile 199 kilometre arasında, genellikle gece. Bunlar büyük olasılıkla tek bir aracın yansıdığı aykırı ölçümler; bu hataların 12'si A modelinde de aynı hücre ve saatte var, yani sorun modelde değil veride. " +
-    "Sağ alttaki grafikte saate göre hata var: gece iki ile dört arası, araç az ve ölçüm seyrekken, ve akşam altıdaki zirvede hata en yüksek; öğle saatlerinde en düşük.");
-  s.addImage({ path: R("fig_pred_true.png"), x: 0.6, y: 1.3, w: 11.0, h: 11.0 * 600 / 1950, altText: "B2 test tahmin–gerçek dağılımı, 1–3 saat ufuk" });
+    "Sağ alttaki grafikte saate göre hata var: gece iki ile dört arası, araç az ve ölçüm seyrekken, ve akşam altıdaki zirvede hata en yüksek; öğle saatlerinde en düşük. B3 akşam saatlerinde A'dan biraz daha iyi.");
+  s.addImage({ path: R("fig_pred_true_AB.png"), x: 0.5, y: 1.3, w: 8.6, h: 8.6 * 1080 / 1800, altText: "A ve B3 test tahmin–gerçek dağılımı, 1–3 saat ufuk" });
   bullets(s, [
-    "Model 120 km/sa üstünü tahmin etmiyor; uçlar ortalamaya çekiliyor (L1 kaybı)",
-    "En büyük 30 hatanın 16’sı 2 hücrede; gerçek hız çoğunlukla 130–199 km/sa → aykırı ölçüm",
-    "Bu hataların 12’si A’da da aynı yerde ve saatte: model değil, veri kaynaklı",
-  ], { x: 0.6, y: 4.85, w: 7.3, h: 1.9, fontSize: 15 });
-  s.addImage({ path: R("fig_mae_by_hour_B2.png"), x: 8.3, y: 4.6, w: 4.4, h: 2.2, altText: "B2 test MAE, günün saatine göre" });
+    "A ve B3 aynı biçimde yanılıyor; 120 km/sa üstü tahmin edilmiyor (L1 kaybı)",
+    "En büyük 30 hatanın 16’sı 2 hücrede; gerçek hız 130–199 km/sa → aykırı ölçüm",
+    "12’si A’da da aynı yerde: model değil, veri kaynaklı",
+  ], { x: 9.3, y: 1.35, w: 3.6, h: 3.1, fontSize: 13 });
+  s.addImage({ path: R("fig_mae_by_hour_AB.png"), x: 9.2, y: 4.6, w: 3.9, h: 3.9 * 450 / 1050, altText: "A ve B3 test MAE, günün saatine göre" });
 }
 
 section("Sonuç");
 {
   const s = slide("KAPAK", "Sonuç: aktarım öğrenmesi, veri azken işe yarıyor",
-    "Özetlersem: ConvLSTM, en iyi temel modeli test kümesinde yüzde 22 geçiyor. Avrupa yakasında ön eğitim, Anadolu'da bir yıllık veri varken anlamlı bir kazanç sağlamıyor; ama hedef veri yüzde 10'a indiğinde hatayı 0,25 kilometre azaltıyor. Yalnızca başlığı eğitmek yetmiyor, gövdenin de ince ayarla uyarlanması gerekiyor. " +
+    "Özetlersem: ConvLSTM, en iyi temel modeli test kümesinde yüzde 22 geçiyor. Avrupa yakasında ön eğitim, Anadolu'da bir yıllık veri varken anlamlı bir kazanç sağlamıyor; ama hedef veri yüzde 10'a indiğinde hatayı 0,25 kilometre azaltıyor. Üç senaryonun en iyisi tam ince ayar; yalnızca başlığı ya da yalnızca son bloğu eğitmek yetmiyor, gövdenin tamamının uyarlanması gerekiyor. " +
     "Sınırlılıklar: tek şehir ve tek veri kaynağı var; ölçümün hangi araçlardan geldiğini bilmiyoruz ve 130 kilometreyi aşan aykırı değerleri temizlemedim. Hava durumu, kaza ve etkinlik bilgisi yok. Hesaplama bütçesi nedeniyle eğitim 20 epoch ve ön eğitim beş epoch ile sınırlı kaldı, ayar araması tek tohumla yapıldı; üç tohum varyansı ancak kabaca ölçüyor. " +
     "Sonraki adımlar hava durumu özellikleri, daha uzun ön eğitim ve U-Net'in iyi sonucu nedeniyle mimari karşılaştırmanın genişletilmesi olabilir. Kod, not defterleri ve rapor GitHub deposunda. Dinlediğiniz için teşekkürler.");
   s.addText([
-    { text: "Tam veride B2 ≈ A (fark 0,03 < SS) · %10 veride B2, A’dan 0,25 km/sa iyi", options: { bullet: true, breakLine: true } },
-    { text: "Yalnızca başlık (B1) yetmiyor; gövdenin ince ayarı gerekiyor", options: { bullet: true, breakLine: true } },
+    { text: "Tam veride B3 ≈ A (fark 0,03 < SS) · %10 veride B3, A’dan 0,25 km/sa iyi", options: { bullet: true, breakLine: true } },
+    { text: "B3 (tam) < B2 (son blok) < B1 (yalnızca başlık): tüm gövde uyarlanmalı", options: { bullet: true, breakLine: true } },
     { text: "Sınırlılıklar: tek şehir, aykırı ölçümler, hava/kaza bilgisi yok, 20 epoch bütçesi, 3 tohum", options: { bullet: true, breakLine: true } },
     { text: "github.com/kyaydinoglu/FET312-istanbul-trafik", options: { bullet: false, color: "E8B98A" } },
   ], { placeholder: "body", paraSpaceAfter: 8 });

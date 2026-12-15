@@ -1,0 +1,58 @@
+/usr/local/lib/python3.13/dist-packages/numpy/lib/_nanfunctions_impl.py:1650: RuntimeWarning: All-NaN slice encountered
+  return fnb._ureduce(a,
+/kaggle/working/proje/src/train.py:77: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Bpart: eğitim 7398 pencere, doğrulama 2127 pencere, cihaz cuda
+{'epoch': 6, 'train_loss': 0.16984060439315155, 'val_loss': 0.1604566135048362, 'val_mae': 3.748616246175765, 'val_rmse': 5.906385102239402, 'lr': 0.0001, 'sec': 63.1}
+{'epoch': 7, 'train_loss': 0.16446480160630952, 'val_loss': 0.15729875222275835, 'val_mae': 3.674900428366684, 'val_rmse': 5.885202520325276, 'lr': 0.0001, 'sec': 63.7}
+{'epoch': 8, 'train_loss': 0.16217260941697895, 'val_loss': 0.15115287775969807, 'val_mae': 3.531283282173494, 'val_rmse': 5.706603407715364, 'lr': 0.0001, 'sec': 65.3}
+{'epoch': 9, 'train_loss': 0.16065924515769944, 'val_loss': 0.15104881698921582, 'val_mae': 3.5287664763552304, 'val_rmse': 5.7094751201692135, 'lr': 0.0001, 'sec': 66.3}
+{'epoch': 10, 'train_loss': 0.15969590634051192, 'val_loss': 0.14867412040056507, 'val_mae': 3.4733307800290625, 'val_rmse': 5.669192623466498, 'lr': 0.0001, 'sec': 67.2}
+{'epoch': 11, 'train_loss': 0.15869058879300305, 'val_loss': 0.14997071690496616, 'val_mae': 3.5037049937014673, 'val_rmse': 5.690957076488061, 'lr': 0.0001, 'sec': 67.8}
+{'epoch': 12, 'train_loss': 0.15803880253960295, 'val_loss': 0.1479513287039839, 'val_mae': 3.4564482386389215, 'val_rmse': 5.628009343122463, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 13, 'train_loss': 0.1571756369618346, 'val_loss': 0.14886971119288608, 'val_mae': 3.4778819943199104, 'val_rmse': 5.637644847351395, 'lr': 0.0001, 'sec': 67.3}
+{'epoch': 14, 'train_loss': 0.1569098854877073, 'val_loss': 0.1468440559151927, 'val_mae': 3.4305851449886853, 'val_rmse': 5.583706124972118, 'lr': 0.0001, 'sec': 67.8}
+{'epoch': 15, 'train_loss': 0.15642284896203587, 'val_loss': 0.1464494905409591, 'val_mae': 3.4213996333134893, 'val_rmse': 5.606039477911865, 'lr': 0.0001, 'sec': 67.9}
+{'epoch': 16, 'train_loss': 0.15610188639753733, 'val_loss': 0.14701945314006062, 'val_mae': 3.434654746980668, 'val_rmse': 5.608399986785138, 'lr': 0.0001, 'sec': 67.8}
+{'epoch': 17, 'train_loss': 0.15547135295046766, 'val_loss': 0.1454964387596186, 'val_mae': 3.3990637450645917, 'val_rmse': 5.586588990554302, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 18, 'train_loss': 0.15530785292620658, 'val_loss': 0.1466784563264098, 'val_mae': 3.4267099069533073, 'val_rmse': 5.613365182301943, 'lr': 0.0001, 'sec': 67.3}
+{'epoch': 19, 'train_loss': 0.15512714985577794, 'val_loss': 0.14727735095563269, 'val_mae': 3.440713030525833, 'val_rmse': 5.588036221793597, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 20, 'train_loss': 0.15454591975868892, 'val_loss': 0.14569726725755636, 'val_mae': 3.4037735100997146, 'val_rmse': 5.567671529131228, 'lr': 5e-05, 'sec': 67.8}
+/kaggle/working/proje/src/train.py:77: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Bpart 0 {'mae': 3.399, 'rmse': 5.587, 'mape': 7.393, 'f1': 0.631, 'loss': 0.145}
+{'epoch': 6, 'train_loss': 0.17257052335699818, 'val_loss': 0.15752725566588044, 'val_mae': 3.6802448525290696, 'val_rmse': 5.908226803107595, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 7, 'train_loss': 0.16704300484260245, 'val_loss': 0.15497964775416567, 'val_mae': 3.620724490743729, 'val_rmse': 5.851019075546902, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 8, 'train_loss': 0.16425055880164996, 'val_loss': 0.1573522727311246, 'val_mae': 3.676190609886826, 'val_rmse': 5.829868497992634, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 9, 'train_loss': 0.1626026374193487, 'val_loss': 0.15674333104826108, 'val_mae': 3.6617437894913434, 'val_rmse': 5.807486282882486, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 10, 'train_loss': 0.16152559648207246, 'val_loss': 0.1497874565818358, 'val_mae': 3.499377427267478, 'val_rmse': 5.700978722663305, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 11, 'train_loss': 0.16049792887262795, 'val_loss': 0.149735461456371, 'val_mae': 3.498163102352381, 'val_rmse': 5.681399818083666, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 12, 'train_loss': 0.1595499901658427, 'val_loss': 0.15316872174015728, 'val_mae': 3.5784529378129215, 'val_rmse': 5.775944259318957, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 13, 'train_loss': 0.1591825953896995, 'val_loss': 0.15075215817086282, 'val_mae': 3.5220245115842785, 'val_rmse': 5.6875872354865145, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 14, 'train_loss': 0.1583637117163237, 'val_loss': 0.1489185250640532, 'val_mae': 3.479110483982191, 'val_rmse': 5.6424829073940295, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 15, 'train_loss': 0.15775242113896273, 'val_loss': 0.15037396344210432, 'val_mae': 3.51306104274066, 'val_rmse': 5.664563590106842, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 16, 'train_loss': 0.15741882005731103, 'val_loss': 0.14887857949952313, 'val_mae': 3.478216712578751, 'val_rmse': 5.638981458125893, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 17, 'train_loss': 0.1572787502861629, 'val_loss': 0.14667919381128885, 'val_mae': 3.4267613636478713, 'val_rmse': 5.5804340340786345, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 18, 'train_loss': 0.15671555637088652, 'val_loss': 0.147943048324168, 'val_mae': 3.456245560314052, 'val_rmse': 5.609620699423176, 'lr': 0.0001, 'sec': 67.7}
+{'epoch': 19, 'train_loss': 0.15632651985158919, 'val_loss': 0.14682150441237218, 'val_mae': 3.4300128188552343, 'val_rmse': 5.585576590614566, 'lr': 0.0001, 'sec': 67.7}
+{'epoch': 20, 'train_loss': 0.1561345147962472, 'val_loss': 0.1468949351979916, 'val_mae': 3.4317740970987227, 'val_rmse': 5.561282534585153, 'lr': 5e-05, 'sec': 67.6}
+/kaggle/working/proje/src/train.py:77: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=cfg.amp and DEV.type == "cuda")
+Bpart 1 {'mae': 3.427, 'rmse': 5.58, 'mape': 7.446, 'f1': 0.635, 'loss': 0.147}
+{'epoch': 6, 'train_loss': 0.17175029504618217, 'val_loss': 0.15897236675458387, 'val_mae': 3.71412036143837, 'val_rmse': 5.926621754046383, 'lr': 0.0001, 'sec': 67.3}
+{'epoch': 7, 'train_loss': 0.16614598083347848, 'val_loss': 0.15381274089658545, 'val_mae': 3.5934331877733605, 'val_rmse': 5.774074992868594, 'lr': 0.0001, 'sec': 67.4}
+{'epoch': 8, 'train_loss': 0.1637263935735078, 'val_loss': 0.15416744892228418, 'val_mae': 3.6018302214437625, 'val_rmse': 5.784135283682583, 'lr': 0.0001, 'sec': 67.4}
+{'epoch': 9, 'train_loss': 0.1619960897297239, 'val_loss': 0.1516904041738537, 'val_mae': 3.5438122344935863, 'val_rmse': 5.74013851855081, 'lr': 0.0001, 'sec': 67.4}
+{'epoch': 10, 'train_loss': 0.16075485047616647, 'val_loss': 0.1498004504574483, 'val_mae': 3.4996380762740564, 'val_rmse': 5.6691041391894155, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 11, 'train_loss': 0.15955831303036383, 'val_loss': 0.14990997116191318, 'val_mae': 3.5022410634611383, 'val_rmse': 5.6802167596734385, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 12, 'train_loss': 0.159339945814712, 'val_loss': 0.1500052951510994, 'val_mae': 3.504512687382823, 'val_rmse': 5.704569435024934, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 13, 'train_loss': 0.15814876038743278, 'val_loss': 0.14854862480360856, 'val_mae': 3.470440972144711, 'val_rmse': 5.667217319879794, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 14, 'train_loss': 0.15810013583590127, 'val_loss': 0.14751749673134068, 'val_mae': 3.4463102566758885, 'val_rmse': 5.6194048544422595, 'lr': 0.0001, 'sec': 67.5}
+{'epoch': 15, 'train_loss': 0.15726699361239746, 'val_loss': 0.148683204784548, 'val_mae': 3.4735487749681546, 'val_rmse': 5.623142071930073, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 16, 'train_loss': 0.15690189661222975, 'val_loss': 0.1464571430473525, 'val_mae': 3.421540700887015, 'val_rmse': 5.591427862465653, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 17, 'train_loss': 0.15639245020244275, 'val_loss': 0.14739853440033868, 'val_mae': 3.4435358693088944, 'val_rmse': 5.607597067485066, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 18, 'train_loss': 0.15630958417632446, 'val_loss': 0.14716110329814064, 'val_mae': 3.4379744510139996, 'val_rmse': 5.6128945346935675, 'lr': 0.0001, 'sec': 67.6}
+{'epoch': 19, 'train_loss': 0.15570594001763832, 'val_loss': 0.14591907663248938, 'val_mae': 3.408936500360703, 'val_rmse': 5.5718451399931475, 'lr': 0.0001, 'sec': 67.7}
+{'epoch': 20, 'train_loss': 0.15550936486196376, 'val_loss': 0.1456665963803203, 'val_mae': 3.40309009689874, 'val_rmse': 5.561851523890741, 'lr': 0.0001, 'sec': 67.7}
+Bpart 2 {'mae': 3.403, 'rmse': 5.562, 'mape': 7.38, 'f1': 0.641, 'loss': 0.146}
+BPART_BITTI

@@ -51,7 +51,7 @@ oturum kapansa da veri ve sonuçlar kalır. Depo gizliyse Colab'ın Gizli anahta
 | `notebooks/…_FET312_1.ipynb` | İndirme, ızgara, bölünme, veri keşfi | `python -m src.download` · `python -m src.build_grid` · `python -m src.data` | ~15 dk (CPU) |
 | `notebooks/…_FET312_2.ipynb` | Temel modeller, A için arama, A 3 tohum | `python -m src.evaluate --split val` · `bash tools/run_search_A.sh` · `bash tools/run_A_final.sh` | ~4 sa |
 | `notebooks/…_FET312_3.ipynb` | Ön eğitim, B1/B2/B3, MLP, U-Net, veri miktarı deneyi, öğrenme eğrileri | `bash tools/run_B.sh` · `bash tools/run_Bpart.sh` · `bash tools/run_fraction.sh` · `python -m src.plots curves_mean` | ~7 sa |
-| `notebooks/…_FET312_4.ipynb` | Test kümesi (bir kez), hata analizi | `python -m src.evaluate --split test --final` · `python -m src.plots errors B2` | ~10 dk |
+| `notebooks/…_FET312_4.ipynb` | Test kümesi (bir kez), hata analizi (A ve en iyi B: B3) | `python -m src.evaluate --split test --final` · `python -m src.plots compare A B2 A B3` | ~10 dk |
 
 Tohumlar 0, 1, 2. Her çalıştırma `results/history/<etiket>_s<tohum>.csv` (epoch başına kayıp/MAE),
 `results/val_runs.csv` (parametre ve eğitilebilir parametre sayısı, süre, doğrulama metrikleri) ve

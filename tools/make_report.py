@@ -196,25 +196,17 @@ for row in list(team.rows)[2:]:
     row._tr.getparent().remove(row._tr)
 
 a_m, b2_m, b2_sd, a_sd = mean_of("A"), mean_of("B2"), sd_of("B2"), sd_of("A")
-sn = base_cell("seasonal_naive", "mae", test) if test is not None else None
-if test is not None and "B2" in set(test["model"]) and "A" in set(test["model"]):
-    ta = test[test.model == "A"]["mae"].mean()
-    tb = test[test.model == "B2"]["mae"].mean()
-    ts = test[test.model == "seasonal_naive"]["mae"].mean()
-    t10a = test[test.model == "A_f10"]["mae"].mean()
-    t10b = test[test.model == "B_f10_2"]["mae"].mean()
-    verdict = (f"tam veride B2’nin A’ya üstünlüğü ({tr(ta - tb)} km/sa) tohum standart sapması içinde kaldı; "
-               f"hedef eğitim verisinin yalnızca %10’u kullanıldığında ise B2 hatayı {tr(t10a - t10b)} km/sa "
-               f"azalttı ({tr(t10a)} → {tr(t10b)})")
-    summary = (f"İstanbul’un Anadolu yakasında 803 geohash hücresinin sonraki 1–3 saatteki ortalama hızını, son 12 "
-               f"saatin hız ve araç sayısı haritalarından tahmin ettim. Veri, İBB’nin saatlik trafik yoğunluk veri "
-               f"setidir (Temmuz 2023 – Ocak 2025, zamana göre bölündü). A modeli sıfırdan eğitilen bir ConvLSTM, "
-               f"B modeli ise Avrupa yakasında önceden eğitilip Anadolu yakasına önce yeni başlıkla, sonra ince "
-               f"ayarla aktarılan aynı ağdır. Test kümesinde ortalama MAE: mevsimsel naive {tr(ts, 2)}, A {tr(ta, 2)}, "
-               f"B2 {tr(tb, 2)} km/sa (3 tohum). Sonuç olarak {verdict}. Aktarım öğrenmesi, "
-               f"hedef veri azken işe yarıyor (Bölüm 9.4).")
-else:
-    summary = PENDING
+summary = (
+    "İstanbul’un Anadolu yakasında 803 geohash hücresinin sonraki 1–3 saatteki ortalama hızını, son 12 saatin hız ve "
+    "araç sayısı haritalarından tahmin ettim (İBB saatlik trafik yoğunluk veri seti, Temmuz 2023 – Ocak 2025, zamana "
+    "göre bölündü). Üç tür modeli tek bir protokolle karşılaştırdım: temel modeller (en iyisi mevsimsel naive), "
+    "sıfırdan eğitilen ConvLSTM (A) ve Avrupa yakasında kendi ön eğitimimden aynı başlangıç noktasıyla uyarlanan "
+    "ConvLSTM’in üç senaryosu: B1 yalnızca yeni başlık, B2 kısmi ince ayar (son ConvLSTM bloğu + başlık), B3 tam "
+    "ince ayar. Test MAE (3 tohum): mevsimsel naive 4,48; A 3,51 ± 0,03; B1 3,95 ± 0,05; B2 3,54 ± 0,01; B3 3,49 ± "
+    "0,03 km/sa. Doğrulamaya göre en iyi B senaryosu B3 oldu; tam veride A’ya üstünlüğü (0,03 km/sa) tohum standart "
+    "sapması içinde kaldı. Hedef eğitim verisinin yalnızca %10’u kullanıldığında ise B3 hatayı 0,25 km/sa azalttı "
+    "(4,15 → 3,90). Aktarım öğrenmesi hedef veri azken işe yarıyor; ağın ne kadar uyarlandığı da önemli: gövdeyi "
+    "dondurmak (B1) ya da yalnızca son bloğu açmak (B2) tam ince ayarın gerisinde kaldı.")
 fill(P(20), [summary])
 
 fill(P(24), [
@@ -241,9 +233,9 @@ for r, (w, txt) in enumerate([
     ("10", "Veri indirme (43 aylık CSV), ızgara dönüşümü, bölünmeler, veri keşfi"),
     ("11", "Temel modeller; A modelinin ilk sürümü ve duman testleri"),
     ("12", "A için hiperparametre araması (9 ayar) ve 3 tohumlu son eğitim"),
-    ("13", "Proje kliniği; Avrupa yakasında ön eğitim, B1/B2, MLP, U-Net"),
+    ("13", "Proje kliniği; Avrupa yakasında ön eğitim, B1 ve B3 (tam ince ayar), MLP, U-Net"),
     ("14", "Proje önerisi teslimi; veri miktarı deneyi, öğrenme eğrileri"),
-    ("Final", "Test kümesinde tek değerlendirme, hata analizi, rapor, video, GitHub deposu"),
+    ("Final", "Test kümesinde tek değerlendirme, değerlendirme ölçütlerine göre B2 (kısmi ince ayar), hata analizi, rapor, video, GitHub deposu"),
 ], start=1):
     cell(plan, r, 0, w)
     cell(plan, r, 1, txt)
@@ -345,8 +337,12 @@ fill(P(78), [
     "(iv) hücre bazında MLP (1 × 1 evrişimler, 9.027 parametre); (v) ek olarak 12 kareyi kanal olarak yığan küçük "
     "U-Net [4]. Eksik değerde (ör. bir hafta önce boş) hücrenin eğitim ortalaması kullanıldı."])
 set_par(P(80), "Her saatin haritası 3 × 3 evrişimle gömülür, iki katmanlı ConvLSTM [1] 12 saati sırayla işler ve "
-               "son gizli durumdan evrişimli başlık 3 ufku birden üretir. Gizli kanal sayısı doğrulamaya göre 64 "
-               "seçildi (Bölüm 8.2).")
+               "son gizli durumdan evrişimli başlık 3 ufku birden üretir. Basitten başlayıp adım adım büyüttüm: önce tek "
+               "tohumla gizli kanal 16 (40.243 parametre), sonra 32 ve 64 denendi; doğrulama MAE’si her adımda düştü "
+               "ve 64 seçildi (Bölüm 8.2, Ek A). Eğitim kaybı doğrulama kaybının üstünde kaldığı ve aşırı öğrenme "
+               "görülmediği için dropout eklemedim (0); yinelemeli hücrelerde zaman adımları arasında istatistik "
+               "karıştıran batch normalization kullanmadım; düzenlileştirme için ağırlık azaltma (1e-4) ve doğrulama "
+               "MAE’sine göre erken durdurma yeterli oldu. Toplam 517.747 parametrenin tamamı eğitilebilir.")
 a = T(81)
 add_rows(a, 1, like=3)
 for r, row in enumerate([
@@ -360,8 +356,13 @@ for r, row in enumerate([
     for c, v in enumerate(row):
         if v or c != 1:
             cell(a, r, c, v)
-set_par(P(84), "A ile aynı mimari Avrupa yakasında önceden eğitildi; aktarımda çıktı başlığı yeniden başlatıldı. "
-               "Parametre sayıları PyTorch ile sayıldı.")
+set_par(P(84), "Ağırlıklar ve kaynakları: A ile aynı mimariyi Avrupa yakasında (aynı veri setinin ayrık hücreleri, "
+               "Temmuz 2021 – Mart 2024) 5 epoch önceden eğittim; ağırlıklar depoda yayımlandı [8]. Beklenen ön "
+               "işleme olarak kaynak eğitim döneminin normalleştirme istatistikleri kullanıldı. Ön eğitim verisi "
+               "test örneklerini içermez (farklı hücreler, test döneminden önce biter; kodda assert). Üç senaryo da "
+               "aynı ön eğitimli noktadan başlar: çıktı başlığı yeniden başlatılır, önce yalnızca yeni başlık "
+               "eğitilir (B1), B2 ve B3 B1’in kaydedilmiş ağırlıklarından devam eder; böylece önceden eğitilmiş "
+               "gövde, rastgele başlığın büyük gradyanlarından korunur. Parametre sayıları PyTorch ile sayıldı.")
 b = T(85)
 add_rows(b, 1, like=2)
 for r, row in enumerate([
@@ -376,13 +377,13 @@ for r, row in enumerate([
 trt = T(89)
 for r, (va, vb) in enumerate([
     ("Maskeli L1 (MAE)", "aynı"),
-    ("Adam, 1e-3", "Adam; B1 1e-3, B2 gövde 1e-4 / başlık 1e-3"),
+    ("Adam, 1e-3", "Adam; B1 1e-3; B2 cell2 1e-4 / başlık 1e-3; B3 gövde 1e-4 / başlık 1e-3"),
     ("ReduceLROnPlateau (× 0,5, sabır 2)", "aynı"),
     ("16", "16"),
-    ("20; doğrulama MAE’sinde sabır 5", "B1 5 + B2 15 = 20 (A ile aynı); ön eğitim ayrıca 5"),
+    ("20; doğrulama MAE’sinde sabır 5", "B1 5 + (B2 ya da B3) 15 = 20, A ile aynı; sabır 5; ön eğitim ayrıca 5"),
     ("Ağırlık azaltma 1e-4", "aynı"),
     ("0, 1, 2", "0, 1, 2 (her tohum kendi ön eğitimli modelinden)"),
-    ("Colab T4, ~95 sn/epoch, ≤ ~32 dk", "Kaggle T4; ön eğitim ~5 dk/epoch, hedefte A ile benzer (~30 dk)"),
+    ("Colab T4, ~95 sn/epoch, ~30 dk/tohum", "Kaggle T4; ön eğitim ~5 dk/epoch; B1 4, B2 21, B3 30 dk/tohum"),
 ], start=1):
     cell(trt, r, 1, va)
     cell(trt, r, 2, vb)
@@ -393,15 +394,23 @@ if search is not None and len(search):
     search_txt = (f" En iyi ayar {best['tag'].replace('Asearch_', '')} oldu (doğrulama MAE {tr(best['val_mae'], 3)}); "
                   f"dokuz ayarın tamamı mevsimsel naive modeli geçti (Ek A).")
 fill(P(93), [
-    "A için öğrenme oranı {3e-4, 1e-3, 3e-3} × gizli kanal {16, 32, 64} ızgarasını tohum 0 ile, en fazla 12 epoch "
-    "ve sabır 3 bütçesiyle denedim (9 çalıştırma)." + search_txt + " Seçilen ayarla A modeli 3 tohumla ve 20 "
-    "epoch’la yeniden eğitildi; 30 epoch T4’te ~47 dakikaya çıkacağı için bütçeyi 20 epoch’la sınırladım. B, aynı "
-    "mimariyi ve öğrenme oranını kullandı; hedef veride A ile aynı 20 epoch bütçesi B1 ve B2 arasında 5/15 "
-    "bölündü. Ön eğitimin süresi ayrıca raporlandı. Test kümesi bu kararların hiçbirinde kullanılmadı."])
+    "Ayarlanan: öğrenme oranı ve gizli kanal sayısı (katman genişliği). Arama uzayı {3e-4, 1e-3, 3e-3} × {16, 32, "
+    "64}, yöntem ızgara araması, 9 deneme (tohum 0, en fazla 12 epoch, sabır 3), seçim yalnızca doğrulama MAE’siyle."
+    + search_txt + " Seçilen ayarla A 3 tohumla ve 20 epoch’la yeniden eğitildi; 30 epoch T4’te ~47 dakikaya "
+    "çıkacağı için bütçe 20 epoch’la sınırlandı. Yığın boyutu (16) GPU belleğine göre sabitlendi. B senaryoları "
+    "aynı mimariyi kullandı; öğrenme oranları değerlendirme ölçütlerindeki tipik ayarlardan alındı (başlık 1e-3, "
+    "ince ayarda gövde 1e-4) ve ayrıca aranmadı.",
+    "Adil karşılaştırma için tüm modeller aynı kaydedilmiş zaman bölünmesini (results/splits.json), aynı girdi "
+    "pencerelerini ve hedef veride aynı 20 epoch bütçesini kullandı; normalleştirme istatistikleri yalnızca eğitim "
+    "döneminden hesaplandı (B için kaynak eğitim döneminden), veri artırma yok. En iyi A ayarı ve en iyi B senaryosu "
+    "doğrulama kümesinde seçildi; her son yapılandırma 3 tohumla eğitildi ve ortalama ± SS raporlandı. "
+    "Değerlendirmede model.eval() ve torch.no_grad() kullanıldı. Test kümesi en sonda, her model için bir kez "
+    "kullanıldı."])
 
-picture_in(T(96), R / "fig_curves_mean.png", width=6.3)
-set_par(P(97), "Şekil 3. A ve B (epoch 1–5 B1, 6–20 B2) için eğitim/doğrulama kaybı ve doğrulama MAE’si (3 tohum ortalaması ± SS). B’nin kaybı kaynak normalleştirmesiyle ölçüldüğünden A ile karşılaştırma MAE üzerinden yapılır; tohum başına eğriler results/fig_curves.png.", None)
-set_par(P(98), "Üç tohumda da doğrulama kaybı eğitim kaybının altında kaldı ve son epoch’lara kadar düşmeye devam etti; aşırı öğrenme görülmedi. Erken durdurma A için 18–20., B2 için (B1 dahil) 18–20. epoch’u seçti; yani modeller bütçe sınırında, hafifçe eksik öğrenmiş durumda. B2 ilk 5 epoch’ta (yalnızca başlık eğitilirken) A’dan yavaş ilerledi, gövde açıldıktan sonra hızla yetişti ve 20. epoch’ta A ile aynı düzeye geldi. B1’in doğrulama MAE’si 3,83’te kaldı: Avrupa yakasında öğrenilen gövde, yalnızca yeni başlıkla Anadolu yakasına yeterince uyum sağlayamadı.")
+picture_in(T(96), R / "fig_curves_mean.png", width=4.6)
+set_par(P(97), "Şekil 3. A, B1, B2 ve B3 için epoch başına eğitim (kesikli) ve doğrulama (düz) kaybı ve ana ölçüt olan doğrulama MAE’si (3 tohum ortalaması ± SS). B2 ve B3, B1’in 5. epoch’undan devam eder (dikey çizgi). B’nin kaybı kaynak normalleştirmesiyle ölçüldüğü için modeller MAE üzerinden karşılaştırılır.", None)
+set_par(P(98), "Hiçbir modelde aşırı öğrenme belirtisi yok: doğrulama kaybı her epoch’ta eğitim kaybının altında kaldı (eğitim kaybı yalnızca gözlenen ve daha gürültülü eğitim döneminde ölçülür) ve aralarındaki fark açılmadı. En iyi doğrulama MAE’si A’da 18–20., B2’de 17–20., B3’te 18–20. epoch’ta geldi; modeller bütçe sınırında, hafifçe eksik öğrenmiş durumda. B1 5 epoch’ta 3,83’te kaldı: Avrupa yakasında öğrenilen dondurulmuş gövde, yalnızca yeni başlıkla Anadolu yakasına uyum sağlayamadı. Gövde açılınca hata hızla düştü; ancak yalnızca son bloğu açan B2 (3,41) tüm katmanları açan B3’ün (3,34) gerisinde kaldı.")
+set_par(P(99), "9.2 Karşılaştırma tablosu", None)
 vt = T(100)
 
 
@@ -420,10 +429,10 @@ rows = [
     ("Ridge regresyon", "84", "—", "—", "linear_ridge"),
     ("MLP (hücre bazında)", "9.027", "yok", "20 / " + dk("mlp"), "mlp"),
     ("U-Net (ek)", "487.747", "yok", "20 / " + dk("unet"), "unet"),
-    ("A. Sıfırdan (ConvLSTM)", "517.747", "yok", "20 / " + dk("A"), "A"),
-    ("B1. Yalnızca başlık", "37.123", "gömme, cell1, cell2", "5 / " + dk("B1"), "B1"),
-    ("B2. Kısmi ince ayar", "332.291", "gömme, cell1", "5 + 15 / " + dk("Bpart", plus="B1"), "Bpart"),
-    ("B3. Tam ince ayar", "517.747", "yok", "5 + 15 / " + dk("B2"), "B2"),
+    ("A. Sıfırdan", "517.747", "yok", "20 / " + dk("A"), "A"),
+    ("B1. Yalnızca başlık", "37.123", "gömme, cell1–2", "5 / " + dk("B1"), "B1"),
+    ("B2. Kısmi ince ayar", "332.291", "gömme, cell1", "5+15 / " + dk("Bpart", plus="B1"), "Bpart"),
+    ("B3. Tam ince ayar", "517.747", "yok", "5+15 / " + dk("B2"), "B2"),
 ]
 
 
@@ -437,7 +446,7 @@ def mean_val(tag, col, df):
     return float(df[df["model"] == tag][col].mean())
 
 
-add_cols(vt, 2, [1750, 950, 1400, 1150, 1370, 1370, 1370])
+add_cols(vt, 2, [1650, 1050, 1350, 1300, 1340, 1340, 1340])
 add_rows(vt, len(rows) - 4, like=1)
 heads = ["Model", "Eğitilebilir param.", "Dondurulan katmanlar", "Epoch / süre", "Doğr. MAE",
          "Test MAE", "Test RMSE"]
@@ -458,53 +467,61 @@ for k, c in enumerate((4, 5, 6)):
         for run in vt.cell(rb, c).paragraphs[0].runs:
             run.font.bold = True
 small(vt)
+for row in vt.rows:
+    for c in row.cells:
+        for par in c.paragraphs:
+            par.paragraph_format.keep_with_next = True
 set_par(P(101), "Tablo 4. Karşılaştırma tablosu (3 tohum ortalaması ± SS; temel modeller deterministik). MAE ve "
                 "RMSE km/sa; her sütunda en iyi değer kalın. Epoch: hedef verideki bütçe (B2 ve B3 için B1’in 5 "
-                "epoch’u dahil); süre T4 GPU’da tohum başına, ön eğitim (~25 dk) hariç.", None)
-if test is not None:
-    tt = ("Test kümesinde (bir kez) ortalama MAE / RMSE / F1: mevsimsel naive "
-          f"{test_cell('seasonal_naive', 'mae')} / {test_cell('seasonal_naive', 'rmse')} / {test_cell('seasonal_naive', 'f1')}; "
-          f"A {test_cell('A', 'mae')} / {test_cell('A', 'rmse')} / {test_cell('A', 'f1')}; "
-          f"B1 {test_cell('B1', 'mae')} / {test_cell('B1', 'rmse')} / {test_cell('B1', 'f1')}; "
-          f"B2 {test_cell('B2', 'mae')} / {test_cell('B2', 'rmse')} / {test_cell('B2', 'f1')}. "
-          "Test hataları doğrulamadan yüksek (A 3,33 → 3,51); mevsimsel naive model de aynı yönde kötüleştiği için (4,16 → 4,48) bu fark modellerden değil, Ekim–Ocak döneminin daha değişken trafiğinden kaynaklanıyor. Modellerin sıralaması doğrulamadakiyle aynı kaldı: U-Net < B2 ≤ A < B1 < MLP < mevsimsel naive. Tam veride B2’nin A’ya üstünlüğü testte de 0,03 km/sa ile tohum SS’si içinde kaldı.")
-else:
-    tt = PENDING
+                "epoch’u dahil); süre T4 GPU’da tohum başına, ön eğitim (~25 dk) hariç. Seçim doğrulama MAE’siyle; "
+                "test sütunları seçimden sonra bir kez hesaplandı.", None)
+tt = ("Aktarım öğrenmesi yardımcı oldu mu? Tam veride yalnızca sınırlı ölçüde. Doğrulamaya göre en iyi B "
+      "senaryosu B3 (3,338 ± 0,004) oldu ve A’dan (3,332 ± 0,009) ayırt edilemedi; testte B3 3,485 ± 0,029, A 3,513 "
+      "± 0,032 km/sa verdi, yani 0,03 km/sa’lik fark tohum SS’si içinde ve Bölüm 1.3’teki ölçüte göre anlamlı değil. "
+      "Senaryolar arasında sıra B3 < B2 < B1: ağın ne kadarı uyarlanırsa hata o kadar azaldı. Nedenleri: (i) hedef "
+      "veri seti küçük değil (7.398 eğitim penceresi, 517 bin parametre için yeterli) ve eğrilerde aşırı öğrenme "
+      "yok, bu yüzden tüm katmanları açmanın bir riski olmadı; (ii) kaynak ve hedef aynı şehir, aynı ölçüm süreci "
+      "ve aynı günlük düzen olsa da yol ağı ve yoğunluk farklı; dondurulan gömme ve ilk ConvLSTM katmanının "
+      "Avrupa’ya özgü öznitelikleri Anadolu’ya uymadı ve B2 B3’e 0,07 km/sa geride kaldı; (iii) B1 tüm gövdeyi "
+      "dondurduğu için en kötü sonucu verdi (3,95). B2’nin tek avantajı daha az eğitilebilir parametre (332.291) ve "
+      "daha kısa süre (21 dk) ile ConvLSTM’ler arasında en düşük test SS’sini (0,013) vermesi. Testte hatalar doğrulamadan yüksek "
+      "(A 3,33 → 3,51) ama mevsimsel naive de aynı yönde kötüleştiği için (4,16 → 4,48) bu fark Ekim–Ocak "
+      "döneminin daha değişken trafiğinden kaynaklanıyor; modellerin sıralaması doğrulamadakiyle aynı kaldı. "
+      "Sıkışıklık F1 testte B3 0,70, B2 0,69, A 0,69, B1 0,63. Ek olarak U-Net hem doğrulamada hem testte en iyi "
+      "(3,449) ve yaklaşık 8 kat hızlı.")
 fill(P(104), [tt])
 cap4 = picture_after(P(107), R / "fig_fraction.png",
-                     "Şekil 4. Hedef eğitim verisi miktarına göre doğrulama MAE’si (A, B1 ve B2; 3 tohum ortalaması ± SS, log ölçek).",
+                     "Şekil 4. Hedef eğitim verisi miktarına göre doğrulama MAE’si (A, B1 ve B3; 3 tohum ortalaması ± SS, log ölçek).",
                      width=2.7)
-if a_m is not None and b2_m is not None:
-    diff = a_m - b2_m
-    thr = max(a_sd or 0, b2_sd or 0)
-    worked = "işe yaradı" if diff > thr else "anlamlı bir iyileşme sağlamadı"
-    set_par(P(107), f"Tam veriyle doğrulamada A {tr(a_m, 3)}, B2 {tr(b2_m, 3)} km/sa MAE verdi (fark {tr(diff, 3, True)}; en büyük "
-                    f"SS {tr(thr, 3)}). Bölüm 1.3’teki ölçüte göre aktarım öğrenmesi {worked}. ⟨YORUM: maliyet "
-                    "(ön eğitim süresi) ve az veride fark, Şekil 4⟩".replace("⟨YORUM: maliyet (ön eğitim süresi) ve az veride fark, Şekil 4⟩", "Üstelik ön eğitim tohum başına ~25 dakika ek GPU süresi gerektirdi. Hedef verisi azaldığında ise tablo değişti: eğitim verisinin %25’iyle B2 doğrulamada 3,436, A 3,500; %10’uyla B2 3,552, A 3,736 km/sa MAE verdi. Testte fark %25’te 0,10, %10’da 0,25 km/sa oldu ve her iki durumda tohum SS’sinin birkaç katı. Yani ön eğitim, hedef veri azken açıkça işe yarıyor; bir yıllık veri olduğunda ise katkısı kayboluyor (Şekil 4)."))
-else:
-    set_par(P(107), PENDING)
+set_par(P(107), "Ön eğitim tohum başına ~25 dakika ek GPU süresi gerektirdi ve tam veride karşılığını vermedi. Hedef verisi azaldığında ise tablo değişti (Şekil 4): eğitim döneminin son %25’iyle B3 doğrulamada 3,436, A 3,500; son %10’uyla B3 3,552, A 3,736 km/sa MAE verdi. Testte B3’ün üstünlüğü %25’te 0,10 (3,79 → 3,69), %10’da 0,25 km/sa (4,15 → 3,90) oldu ve her iki durumda tohum SS’sinin birkaç katı. B1 az veride de en kötü kaldı (%10’da 4,69). Yani Avrupa yakasında öğrenilen dinamikler, hedef veri azken açıkça işe yarıyor; bir yıllık hedef veri olduğunda katkısı kayboluyor.")
 
-picture_in(T(110), R / "fig_pred_true.png")
-set_par(P(111), "Şekil 5. Seçilen modelin (B2, tohum 0) test kümesinde tahmin–gerçek dağılımı, ufuk başına.", None)
-cap6 = picture_after(P(114), R / "fig_mae_by_hour_B2.png",
-                     "Şekil 6. B2’nin test MAE’si, günün saatine göre.", width=4.2)
-set_par(P(114), "Testteki en büyük 30 hatanın 16’sı yalnızca iki hücrede (ızgarada (38, 17) ve (49, 28) çevresi) toplandı. Bu hatalarda gerçek değer çoğunlukla 130 km/sa’in üstünde (18/30; en yüksek 199 km/sa) ve gece saatlerinde; büyük olasılıkla tek bir aracın ölçüme yansıdığı aykırı değerler. Ters yönde, (38, 17) hücresinde bir pazar öğleden sonra 12 km/sa gerçek hıza karşı ~110 km/sa tahmin edildi; ani bir kapanma ya da kaza olabilir. 30 hatanın 12’si A’da da aynı hücre ve saatte görülüyor, yani bu hatalar modele değil veriye bağlı. Saate göre MAE (Şekil 6) gece 02–04 arasında (az araç, seyrek ölçüm) ve 18:00 akşam zirvesinde en yüksek, öğle saatlerinde en düşük.")
-set_par(P(117), "Araştırma sorusunun yanıtı veri miktarına bağlı. Bir yıllık Anadolu yakası verisiyle, Avrupa yakasında ön eğitilmiş ConvLSTM (B2) sıfırdan eğitilen modelden (A) ölçülebilir biçimde iyi değil: doğrulamada fark −0,006, testte +0,028 km/sa ve tohum SS’si içinde. Hedef verisi %25 ve %10’a indiğinde B2 her tohumda A’yı geçiyor ve fark 0,10 ve 0,25 km/sa’e çıkıyor. Yalnızca başlığı eğitmek (B1) yetmiyor; gövdenin de hedef yakaya uyarlanması gerekiyor. Ayrıca aynı veriyle eğitilen U-Net, her iki ConvLSTM’den biraz daha iyi (test 3,449) ve yaklaşık 8 kat hızlı; bu çalışmada zamansal yinelemeli yapı, uzamsal kodlayıcı-çözücüye üstünlük sağlamadı.")
+picture_in(T(110), R / "fig_pred_true_AB.png", width=5.0)
+set_par(P(111), "Şekil 5. En iyi A modeli (üstte) ve doğrulamaya göre en iyi B senaryosu B3’ün (altta) test kümesinde tahmin–gerçek dağılımı, ufuk başına (tohum 0).", None)
+cap6 = picture_after(P(114), R / "fig_mae_by_hour_AB.png",
+                     "Şekil 6. A ve B3’ün test MAE’si, günün saatine göre.", width=3.4)
+set_par(P(114), "İki model de aynı biçimde yanılıyor (Şekil 5): noktalar köşegen çevresinde, ancak ~120 km/sa’in üstü hiç tahmin edilmiyor ve çok düşük hızlar (< 15 km/sa) olduğundan yüksek tahmin ediliyor; ufuk uzadıkça dağılım genişliyor. B3’ün testteki en büyük 30 hatasının 16’sı yalnızca iki hücrede (ızgarada (38, 17) ve (49, 28) çevresi) toplandı. Bu hatalarda gerçek değer çoğunlukla 130 km/sa’in üstünde (18/30; en yüksek 199 km/sa) ve gece saatlerinde; büyük olasılıkla tek bir aracın ölçüme yansıdığı aykırı değerler. Ters yönde, (38, 17) hücresinde bir pazar öğleden sonra 12 km/sa gerçek hıza karşı ~110 km/sa tahmin edildi; ani bir kapanma ya da kaza olabilir. 30 hatanın 12’si A’da da aynı hücre ve saatte görülüyor; ortak yön, hataların modele değil verideki aykırı ve seyrek ölçümlere bağlı olması. Saate göre MAE (Şekil 6) her iki modelde gece 02–04 arasında (az araç, seyrek ölçüm) ve 18:00 akşam zirvesinde en yüksek, öğle saatlerinde en düşük; B3 akşam 18–23 arasında A’dan biraz daha iyi. Verinin sınırlılıkları: ölçüm kaynağı bilinmiyor, aykırı hızlar temizlenmemiş ve boş saatler test döneminin bir kısmını dışarıda bırakıyor.")
+set_par(P(117), "Araştırma sorusunun yanıtı veri miktarına bağlı. Bir yıllık Anadolu yakası verisiyle, Avrupa yakasında ön eğitilmiş ConvLSTM’in en iyi senaryosu (B3, tam ince ayar) sıfırdan eğitilen modelden (A) ölçülebilir biçimde iyi değil: doğrulamada fark −0,006, testte +0,028 km/sa ve tohum SS’si içinde. Hedef verisi %25 ve %10’a indiğinde B3 her tohumda A’yı geçiyor ve fark 0,10 ve 0,25 km/sa’e çıkıyor. Ağın ne kadar uyarlandığı belirleyici: yalnızca başlık (B1) ve yalnızca son blok (B2) yetmiyor, gövdenin tamamının hedef yakaya uyarlanması gerekiyor. Ayrıca aynı veriyle eğitilen U-Net her iki ConvLSTM’den biraz daha iyi (test 3,449) ve yaklaşık 8 kat hızlı; bu çalışmada zamansal yinelemeli yapı, uzamsal kodlayıcı-çözücüye üstünlük sağlamadı.")
 
 fill(P(120), [
     "Sonuçları sınırlayanlar: (i) tek şehir ve tek veri kaynağı; ölçümün hangi araçlardan geldiği bilinmiyor; "
     "(ii) bazı hücrelerde 130 km/sa’i aşan aykırı ölçümler var ve temizlenmedi; bütün şehrin boş olduğu saatler pencereleri azalttı ve test döneminin bir kısmını (Aralık 2024) dışarıda "
     "bıraktı; (iii) hesaplama bütçesi nedeniyle epoch sayıları 20 ve ön eğitim 5 epoch’la sınırlı kaldı, arama "
-    "tek tohumla yapıldı; (iv) kaza, hava ve etkinlik bilgisi yok; (v) 3 tohum varyansı kabaca ölçer. Sonraki "
+    "tek tohumla yapıldı ve B öğrenme oranları aranmadı; (iv) kaza, hava ve etkinlik bilgisi yok; (v) 3 tohum varyansı "
+    "kabaca ölçer; (vi) B2 (kısmi ince ayar), değerlendirme ölçütleri yayımlandıktan sonra eklendi ve diğer modellerin "
+    "testinden sonra, yalnızca kendisi için bir kez test edildi; seçimi etkilemedi. Sonraki "
     "adımlar: hava durumu ve tatil öznitelikleri, daha uzun ön eğitim, Avrupa yakasının daha eski yılları ile "
     "zamansal ön eğitim ve grafa dayalı modellerle [2] karşılaştırma."])
 fill(P(123), [
-    "Ortam: Python 3, PyTorch (Colab ve Kaggle T4 GPU) ve requirements.txt. A ve arama Colab’da, ön eğitim, B, ek modeller ve test Kaggle’da çalıştı; test öncesi kaydedilmiş modellerin doğrulama MAE’leri yeniden hesaplanıp eğitim kayıtlarıyla karşılaştırıldı (fark < 0,001). Apple MPS arka ucu ConvLSTM’de tutarsız tahmin ürettiği için değerlendirmede kullanılmadı. Tohumlar 0, 1, 2; cudnn deterministik. Veri README’deki "
-    "komutla İBB CKAN API’sinden indirilir; ızgara, bölünme ve sızıntı denetimi betiklerle yeniden üretilir. Her "
-    "tablo ve şekil sırasıyla 1–4 numaralı not defterlerinden gelir; uzun eğitimler tools/run_search_A.sh, "
-    "run_A_final.sh, run_B.sh ve run_fraction.sh ile çalışır. Depo: src/ (kod), notebooks/, tools/, results/ "
-    "(küçük çıktı dosyaları), docs/ (öneri ve rapor). Veri ve ağırlıklar depoya konmadı."])
-set_par(P(126), "İBB saatlik trafik verisiyle Anadolu yakasında 1–3 saat sonrasının hız haritasını tahmin eden ConvLSTM, en iyi temel modeli (mevsimsel naive) testte %22 daha düşük MAE ile geçti (4,48 → 3,49 km/sa). Avrupa yakasında ön eğitim, bir yıllık hedef veriyle anlamlı bir kazanç sağlamadı; ancak hedef verisi %10’a indiğinde hatayı 0,25 km/sa azalttı. Bu nedenle aktarım öğrenmesi, yeni sensör ağı kurulan ya da verisi kısa olan bölgeler için daha değerli. U-Net’in ConvLSTM’den hem iyi hem hızlı olması, sonraki çalışmada mimari karşılaştırmanın genişletilmesi gerektiğini gösteriyor.")
+    "Ortam: Python 3, PyTorch [7] ve requirements.txt; tohumlar 0, 1, 2 ve cudnn deterministik. Not defterleri "
+    "(notebooks/…_FET312_1–4) yeni bir Colab oturumunda baştan sona çalışır: ilk hücre depoyu klonlar, bağımlılıkları "
+    "kurar; veri README’deki komutla İBB CKAN API’sinden indirilir, ızgara, bölünme ve sızıntı denetimi betiklerle "
+    "yeniden üretilir; her tablo ve şekil bu dört defterden gelir. A ve arama Colab T4’te, ön eğitim, B1/B2/B3, ek "
+    "modeller ve test Kaggle T4’te çalıştı; test öncesi kaydedilmiş modellerin doğrulama MAE’leri yeniden hesaplanıp "
+    "eğitim kayıtlarıyla karşılaştırıldı (fark < 0,001). Apple MPS arka ucu ConvLSTM’de tutarsız tahmin ürettiği "
+    "için kullanılmadı. Depo [8]: src/ (kod), notebooks/, tools/ (eğitim betikleri), results/ (tüm sonuç dosyaları, "
+    "eğitim günlükleri ve şekiller), docs/ (öneri, rapor, sunum). İşlenmiş ızgara verisi ve model ağırlıkları "
+    "deponun GitHub sürümlerinde yayımlandı; ham CSV’ler boyutu nedeniyle konmadı."])
+set_par(P(126), "İBB saatlik trafik verisiyle Anadolu yakasında 1–3 saat sonrasının hız haritasını tahmin eden ConvLSTM, en iyi temel modeli (mevsimsel naive) testte %22 daha düşük MAE ile geçti (4,48 → 3,49 km/sa). Avrupa yakasında ön eğitimden aktarımda üç senaryonun en iyisi tam ince ayar (B3) oldu; yalnızca başlık (B1) ve yalnızca son blok (B2) geride kaldı. Bir yıllık hedef veriyle aktarım anlamlı kazanç sağlamadı, ancak hedef verisi %10’a indiğinde hatayı 0,25 km/sa azalttı. Bu nedenle aktarım öğrenmesi, yeni sensör ağı kurulan ya da verisi kısa olan bölgeler için daha değerli. U-Net’in ConvLSTM’den hem iyi hem hızlı olması, sonraki çalışmada mimari karşılaştırmanın genişletilmesi gerektiğini gösteriyor.")
 
 refs = [
     "[1] X. Shi, Z. Chen, H. Wang, D.-Y. Yeung, W.-K. Wong ve W.-C. Woo, “Convolutional LSTM network: A machine "
@@ -520,6 +537,8 @@ refs = [
     "[6] İstanbul Büyükşehir Belediyesi, “Saatlik Trafik Yoğunluk Veri Seti,” İBB Açık Veri Portalı, 2025. "
     "[Çevrimiçi]. Erişim: https://data.ibb.gov.tr/dataset/hourly-traffic-density-data-set",
     "[7] A. Paszke vd., “PyTorch: An imperative style, high-performance deep learning library,” Proc. NeurIPS, 2019.",
+    "[8] K. Y. Aydınoğlu, “FET312-istanbul-trafik: Kod, işlenmiş veri ve önceden eğitilmiş ConvLSTM ağırlıkları,” "
+    "GitHub deposu, 2026. [Çevrimiçi]. Erişim: https://github.com/kyaydinoglu/FET312-istanbul-trafik",
 ]
 set_par(P(129), refs[0])
 last = P(129)
