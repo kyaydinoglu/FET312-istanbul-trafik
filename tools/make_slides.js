@@ -76,7 +76,7 @@ section("Giriş");
   const s = slide("KAPAK", "Anadolu yakasında trafik hızını tahmin etmek: sıfırdan mı, aktarım öğrenmesiyle mi?",
     "Merhaba, ben Kadir Yiğit Aydınoğlu, öğrenci numaram 20040301009. Bu, FET312 Derin Öğrenme dersi için bireysel olarak hazırladığım final projesinin sunumu; grup adım Group2. " +
     "Projede İstanbul'un saatlik trafik verisiyle Anadolu yakasında bir sonraki bir ila üç saatin ortalama hız haritasını tahmin ediyorum. " +
-    "Aynı ConvLSTM modelini iki kez eğittim: bir kez sıfırdan, bir kez de Avrupa yakasında önceden eğitip Anadolu'ya aktararak. Yaklaşık dokuz dakikada soruyu, veriyi, modelleri, sonuçları ve sınırlılıkları anlatacağım.");
+    "Aynı ConvLSTM modelini iki kez eğittim: bir kez sıfırdan, bir kez de Avrupa yakasında önceden eğitip Anadolu'ya aktararak.");
   s.addText([
     { text: "FET312 Derin Öğrenme · Final projesi · Group2", options: { breakLine: true } },
     { text: "Kadir Yiğit Aydınoğlu · 20040301009 · bireysel proje", options: { breakLine: true } },
@@ -87,7 +87,7 @@ section("Giriş");
 {
   const s = slide("ICERIK", "Soru: Avrupa yakasında öğrenilen bilgi Anadolu’ya taşınır mı?",
     "Araştırma sorum şu: Avrupa yakasında önceden eğitilmiş bir ConvLSTM, Anadolu yakasında sonraki bir ila üç saatin hız haritasını, yalnızca Anadolu verisiyle sıfırdan eğitilen aynı modelden daha düşük hatayla tahmin eder mi? Ve hedef veri azaldığında bu fark büyür mü? " +
-    "Veri, İstanbul Büyükşehir Belediyesi'nin açık veri portalındaki saatlik trafik yoğunluk veri seti. Her satır bir geohash hücresi ve bir saat için ortalama hız ve araç sayısı veriyor. " +
+    "Veri, İstanbul Büyükşehir Belediyesi'nin açık veri portalındaki saatlik trafik yoğunluk veri seti. " +
     "Bunu bir görüntü dizisine çevirdim: Anadolu yakası 64'e 40'lık bir ızgara ve 803 dolu hücre. Model son 12 saatin haritalarını görüyor, sonraki üç saatin hız haritasını üretiyor. " +
     "Haritalarda gece üçte yolların açık, sabah sekizde ve akşam altıda ise merkezde hızların 20 kilometrenin altına düştüğünü görüyorsunuz.");
   stat(s, 0.6, 1.35, "803", "Anadolu hücresi (geohash-6, 64×40 ızgara)", HEX.navy);
@@ -102,7 +102,7 @@ section("Yöntem");
     "Veri hazırlamada en önemli karar bölünmenin zamana göre yapılması. Anadolu yakasında Temmuz 2023'ten Haziran 2024'e kadar bir yıl eğitim, sonraki üç ay doğrulama, Ekim 2024'ten Ocak 2025'e kadar da test. " +
     "Avrupa yakasındaki ön eğitim verisi Temmuz 2021'de başlıyor ve Anadolu'nun doğrulama dönemi başlamadan bitiyor; yani ön eğitim test dönemini hiç görmüyor. " +
     "İki yakayı Boğaz hattına göre ayırdım ve aradaki bir hücrelik şeridi atadım; kodda kaynak ve hedef hücrelerin kesişmediğini assert ile sınıyorum. " +
-    "Normalleştirme istatistikleri yalnızca eğitim döneminden hesaplanıyor. Ayrıca şehrin neredeyse boş olduğu saatler var; hedef saatleri dolu olmayan ve girdi saatlerinin dörtte birinden fazlası eksik olan pencereleri dışarıda bıraktım. Kayıp, yalnızca gözlenen hücrelerde hesaplanan maskeli L1.");
+    "Normalleştirme istatistikleri yalnızca eğitim döneminden hesaplanıyor. Kayıp, yalnızca gözlenen hücrelerde hesaplanan maskeli L1.");
   const x0 = 1.9, W = 10.6, m = (y, mo) => x0 + W * (((y - 2021) * 12 + (mo - 7)) / 43);
   const bar = (row, a, b, color, label, name) => {
     s.addShape(pres.shapes.RECTANGLE, { x: m(...a), y: row, w: m(...b) - m(...a), h: 0.5, fill: { color }, line: { color: "FFFFFF", width: 1 }, objectName: name });
@@ -164,7 +164,7 @@ section("Yöntem");
 {
   const s = slide("ICERIK", "Temel modeller ve doğrulamada ayar seçimi",
     "Karşılaştırmanın anlamlı olması için önce basit temel modeller kurdum. En güçlüsü mevsimsel naive: bir hafta önceki aynı saatin hızını tahmin olarak veriyor ve doğrulamada 4,16 kilometre ortalama mutlak hata yapıyor. Ek olarak hücre bazında küçük bir MLP ve uzamsal karşılaştırma için bir U-Net de eğittim. " +
-    "A modelinin ayarları için öğrenme oranı ve gizli kanal sayısı üzerinde üçe üç ızgara araması yaptım; dokuz çalıştırma, tohum sıfır, en fazla 12 epoch. Tablodaki değerler doğrulama MAE'si. En iyisi öğrenme oranı 1e-3 ve gizli boyut 64 oldu; dokuz ayarın hepsi mevsimsel naive'i geçti. " +
+    "A modelinin ayarları için öğrenme oranı ve gizli kanal sayısı üzerinde üçe üç ızgara araması yaptım; dokuz çalıştırma, tohum sıfır, en fazla 12 epoch. En iyisi öğrenme oranı 1e-3 ve gizli boyut 64 oldu; dokuz ayarın hepsi mevsimsel naive'i geçti. " +
     "Bu seçimlerin hiçbirinde test kümesini kullanmadım; test yalnızca en sonda bir kez açıldı.");
   const base = [["Son değer", "5,50"], ["Ridge regresyon", "5,27"], ["Mevsimsel naive (t − 1 hafta)", "4,16"], ["Hücre bazında MLP", "4,08"], ["U-Net (ek)", "3,28"]];
   txt(s, "Temel modeller · doğrulama MAE (km/sa)", { x: 0.6, y: 1.45, w: 5.6, h: 0.4, fontSize: 17, bold: true, color: HEX.navy });
@@ -188,7 +188,7 @@ section("Sonuçlar");
 {
   const s = slide("ICERIK", "Öğrenme eğrileri: aşırı öğrenme yok, B3 A’ya yetişiyor",
     "Her model için eğitim ve doğrulama kaybı ayrı panelde, sağ altta da ana ölçüt olan doğrulama MAE'si var; çizgiler üç tohumun ortalaması, gölge standart sapma. " +
-    "Hiçbir modelde aşırı öğrenme yok: doğrulama kaybı eğitim kaybının altında kalıyor ve aradaki fark açılmıyor. En iyi epoch çoğunlukla 17 ile 20 arası; modeller bütçe sınırında hafifçe eksik öğrenmiş. " +
+    "Hiçbir modelde aşırı öğrenme yok: doğrulama kaybı eğitim kaybının altında kalıyor ve aradaki fark açılmıyor. " +
     "MAE grafiğinde yeşil B1 ilk beş epoch'ta A'nın gerisinde ve 3,83'te kalıyor. Gövde açılınca B3 hızla yetişiyor ve A ile aynı yerde, yaklaşık 3,34'te bitiyor. Yalnızca son bloğu açan B2 ise 3,41'de, ikisinin biraz gerisinde kalıyor.");
   s.addImage({ path: R("fig_curves_mean.png"), x: 1.75, y: 1.3, w: 9.8, h: 9.8 * 1050 / 1800, altText: "A, B1, B2, B3 için kayıp ve doğrulama MAE eğrileri" });
 }
@@ -197,7 +197,7 @@ section("Sonuçlar");
   const s = slide("ICERIK", "Test sonuçları: B3 ≈ A, B2 ve B1 geride",
     "Şimdi test kümesi, yani Ekim 2024 ile Ocak 2025 arası; bu küme yalnızca bir kez kullanıldı. " +
     "Grafikte üç tohumun ortalama test MAE'si var. Mevsimsel naive 4,48. ConvLSTM A 3,51 ile bunu yaklaşık yüzde 22 geçiyor. Doğrulamaya göre en iyi B senaryosu tam ince ayar, yani B3: 3,49, A'dan yalnızca 0,03 daha iyi; bu fark tohumlar arasındaki standart sapmanın içinde, dolayısıyla anlamlı saymıyorum. Yalnızca son bloğu açan B2 3,54 ile biraz geride, yalnızca başlığı eğitilen B1 ise 3,95 ile açıkça geride. Yani ağın ne kadarı uyarlanırsa sonuç o kadar iyi: Avrupa'da öğrenilen ilk katmanlar Anadolu'ya olduğu gibi uymuyor. " +
-    "İlginç bir sonuç da U-Net'in 3,45 ile en iyi model olması; üstelik yaklaşık sekiz kat daha hızlı eğitiliyor. Test hataları doğrulamadan biraz yüksek, ama mevsimsel naive de benzer biçimde kötüleştiği için bunu Ekim–Ocak döneminin daha değişken trafiğine bağlıyorum. RMSE ve MAPE'de sıralama aynı; sıkışıklık F1'inde de ilk iki U-Net ve B3.");
+    "İlginç bir sonuç da U-Net'in 3,45 ile en iyi model olması; üstelik yaklaşık sekiz kat daha hızlı eğitiliyor. RMSE ve MAPE'de sıralama aynı; sıkışıklık F1'inde de ilk iki U-Net ve B3.");
   const labels = ["Mevsimsel naive", "MLP", "B1 (yalnızca başlık)", "B2 (kısmi ince ayar)", "A (sıfırdan)", "B3 (tam ince ayar)", "U-Net (ek)"];
   const vals = [4.483, 4.189, 3.946, 3.541, 3.513, 3.485, 3.449];
   s.addChart(pres.charts.BAR, [{ name: "Test MAE", labels, values: vals }], Object.assign({
@@ -216,7 +216,7 @@ section("Sonuçlar");
 
 {
   const s = slide("ICERIK", "Hedef veri azaldıkça aktarım öğrenmesi kazanıyor",
-    "Araştırma sorusunun ikinci yarısı için aynı deneyi eğitim verisinin yüzde 10'u ve yüzde 25'iyle tekrarladım; kısıtlı veri dönemi doğrulamaya en yakın aylardan alındı, doğrulama ve test kümeleri aynı kaldı. " +
+    "Araştırma sorusunun ikinci yarısı için aynı deneyi eğitim verisinin yüzde 10'u ve yüzde 25'iyle tekrarladım. " +
     "Grafik test MAE'sini gösteriyor. Tam veride iki çizgi neredeyse üst üste. Veri azaldıkça A hızla kötüleşiyor: yüzde 10'da 4,16. Tam ince ayarlı B3 ise 3,90'da kalıyor. Fark yüzde 25'te 0,10, yüzde 10'da 0,25 kilometre ve her üç tohumda da aynı yönde; standart sapmanın birkaç katı. " +
     "Yani ön eğitim bir tür veri yerine geçiyor: Anadolu'da yalnızca bir aylık veri olsa, Avrupa'da öğrenilen trafik dinamikleri belirgin bir kazanç sağlıyor; bir yıllık veri olduğunda ise model bunları kendisi öğrenebiliyor.");
   s.addChart(pres.charts.LINE, [
@@ -238,9 +238,9 @@ section("Sonuçlar");
 
 {
   const s = slide("ICERIK", "Tipik hatalar: aykırı ölçümler, gece ve akşam zirvesi",
-    "Hata analizinde en iyi A modelinin ve en iyi B senaryosu B3'ün tohum sıfır tahminlerine baktım. Soldaki grafik tahmin ile gerçeği karşılaştırıyor, üstte A, altta B3; iki model de aynı biçimde yanılıyor: noktalar köşegene yakın, ancak 120 kilometrenin üstü hiç tahmin edilmiyor ve en düşük hızlar biraz yukarı çekiliyor; bu, L1 kaybıyla eğitilen bir modelden beklenen bir ortalamaya çekilme. " +
+    "Hata analizinde en iyi A modelinin ve en iyi B senaryosu B3'ün tohum sıfır tahminlerine baktım. Soldaki grafik tahmin ile gerçeği karşılaştırıyor, üstte A, altta B3; iki model de aynı biçimde yanılıyor: noktalar köşegene yakın, ancak 120 kilometrenin üstü hiç tahmin edilmiyor ve en düşük hızlar biraz yukarı çekiliyor. " +
     "En büyük 30 hatanın yarısından fazlası yalnızca iki hücrede toplanıyor ve çoğunda gerçek hız 130 ile 199 kilometre arasında, genellikle gece. Bunlar büyük olasılıkla tek bir aracın yansıdığı aykırı ölçümler; bu hataların 12'si A modelinde de aynı hücre ve saatte var, yani sorun modelde değil veride. " +
-    "Sağ alttaki grafikte saate göre hata var: gece iki ile dört arası, araç az ve ölçüm seyrekken, ve akşam altıdaki zirvede hata en yüksek; öğle saatlerinde en düşük. B3 akşam saatlerinde A'dan biraz daha iyi.");
+    "Sağ alttaki grafikte saate göre hata var: gece iki ile dört arası, araç az ve ölçüm seyrekken, ve akşam altıdaki zirvede hata en yüksek; öğle saatlerinde en düşük.");
   s.addImage({ path: R("fig_pred_true_AB.png"), x: 0.5, y: 1.3, w: 8.6, h: 8.6 * 1080 / 1800, altText: "A ve B3 test tahmin–gerçek dağılımı, 1–3 saat ufuk" });
   bullets(s, [
     "A ve B3 aynı biçimde yanılıyor; 120 km/sa üstü tahmin edilmiyor (L1 kaybı)",
@@ -254,7 +254,7 @@ section("Sonuç");
 {
   const s = slide("KAPAK", "Sonuç: aktarım öğrenmesi, veri azken işe yarıyor",
     "Özetlersem: ConvLSTM, en iyi temel modeli test kümesinde yüzde 22 geçiyor. Avrupa yakasında ön eğitim, Anadolu'da bir yıllık veri varken anlamlı bir kazanç sağlamıyor; ama hedef veri yüzde 10'a indiğinde hatayı 0,25 kilometre azaltıyor. Üç senaryonun en iyisi tam ince ayar; yalnızca başlığı ya da yalnızca son bloğu eğitmek yetmiyor, gövdenin tamamının uyarlanması gerekiyor. " +
-    "Sınırlılıklar: tek şehir ve tek veri kaynağı var; ölçümün hangi araçlardan geldiğini bilmiyoruz ve 130 kilometreyi aşan aykırı değerleri temizlemedim. Hava durumu, kaza ve etkinlik bilgisi yok. Hesaplama bütçesi nedeniyle eğitim 20 epoch ve ön eğitim beş epoch ile sınırlı kaldı, ayar araması tek tohumla yapıldı; üç tohum varyansı ancak kabaca ölçüyor. " +
+    "Sınırlılıklar: tek şehir ve tek veri kaynağı var; ölçümün hangi araçlardan geldiğini bilmiyoruz ve 130 kilometreyi aşan aykırı değerleri temizlemedim. Hava durumu, kaza ve etkinlik bilgisi yok. Eğitim bütçesi de sınırlıydı: 20 epoch ve beş epoch ön eğitim. " +
     "Sonraki adımlar hava durumu özellikleri, daha uzun ön eğitim ve U-Net'in iyi sonucu nedeniyle mimari karşılaştırmanın genişletilmesi olabilir. Kod, not defterleri ve rapor GitHub deposunda. Dinlediğiniz için teşekkürler.");
   s.addText([
     { text: "Tam veride B3 ≈ A (fark 0,03 < SS) · %10 veride B3, A’dan 0,25 km/sa iyi", options: { bullet: true, breakLine: true } },
