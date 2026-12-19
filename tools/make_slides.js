@@ -10,15 +10,15 @@ const FILE = path.join(OUT, "KadirYigitAydinoglu_20040301009_Group2_FET312_Prese
 
 const THEME = {
   name: "FET312 Bogaz",
-  headFontFace: "Cambria",
+  headFontFace: "Georgia",
   bodyFontFace: "Calibri",
   colors: {
     dk1: "1B2333", lt1: "FFFFFF", dk2: "16324F", lt2: "EEF2F5",
-    accent1: "16324F", accent2: "D9822B", accent3: "0B7A75", accent4: "6B7A8F",
+    accent1: "16324F", accent2: "C4661A", accent3: "0B7A75", accent4: "6B7A8F",
     accent5: "C0392B", accent6: "A9B8C8", hlink: "0B7A75", folHlink: "6B7A8F",
   },
 };
-const HEX = { navy: "16324F", amber: "D9822B", teal: "0B7A75", grey: "6B7A8F", light: "EEF2F5", line: "D5DCE3", ink: "1B2333" };
+const HEX = { navy: "16324F", amber: "C4661A", teal: "0B7A75", grey: "6B7A8F", light: "EEF2F5", line: "D5DCE3", ink: "1B2333" };
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
@@ -31,8 +31,9 @@ pres.defineSlideMaster({
   title: "KAPAK",
   background: { color: HEX.navy },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.7, w: 11.7, h: 2.2, fontSize: 40, bold: true, color: C.background1, valign: "bottom", align: "left", fontFace: "Cambria" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.2, w: 11.7, h: 1.8, fontSize: 18, color: C.background2, valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 1.5, w: 8.0, h: 2.6, fontSize: 36, bold: false, color: C.background1, valign: "bottom", align: "left", fontFace: "Georgia" }, text: "" } },
+    { rect: { x: 0.8, y: 4.3, w: 0.9, h: 0.05, fill: { color: "C4661A" } } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.6, w: 8.0, h: 2.0, fontSize: 17, color: C.background2, valign: "top" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -40,7 +41,8 @@ pres.defineSlideMaster({
   background: { color: "FFFFFF" },
   margin: [0.5, 0.6, 0.6, 0.6],
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 30, bold: true, color: C.text2, valign: "middle", align: "left", fontFace: "Cambria" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 28, bold: false, color: C.text2, valign: "middle", align: "left", fontFace: "Georgia" }, text: "" } },
+    { line: { x: 0.6, y: 1.2, w: 12.1, h: 0, line: { color: "D5DCE3", width: 0.75 } } },
     { text: { text: "FET312 · Group2 · K. Y. Aydınoğlu", options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontSize: 10, color: HEX.grey } } },
   ],
   slideNumber: { x: 12.2, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: HEX.grey, align: "right" },
@@ -61,12 +63,13 @@ function bullets(s, items, o) {
   s.addText(items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1 } })),
     Object.assign({ isTextBox: true, fontSize: 16, color: C.text1, valign: "top", paraSpaceAfter: 8, margin: 0 }, o));
 }
-function card(s, x, y, w, h, fill, name) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.12, fill: { color: fill }, line: { color: fill }, objectName: name });
+function card(s, x, y, w, h, fill, name, accent) {
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill }, objectName: name });
+  if (accent) s.addShape(pres.shapes.RECTANGLE, { x, y, w: 0.06, h, fill: { color: accent }, line: { color: accent }, objectName: name + "_cizgi" });
 }
 function stat(s, x, y, big, small, color) {
-  txt(s, big, { x, y, w: 3.6, h: 0.8, fontSize: 40, bold: true, color, fontFace: "Cambria" });
-  txt(s, small, { x, y: y + 0.8, w: 3.6, h: 0.6, fontSize: 14, color: HEX.grey });
+  txt(s, big, { x, y, w: 3.6, h: 0.8, fontSize: 40, bold: true, color, fontFace: "Calibri" });
+  txt(s, small, { x, y: y + 0.8, w: 3.6, h: 0.65, fontSize: 15, color: HEX.grey });
 }
 const CHART_TXT = { catAxisLabelColor: HEX.ink, valAxisLabelColor: HEX.grey, catAxisLabelFontSize: 13, valAxisLabelFontSize: 12,
   catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", titleFontFace: "+mn-lt" };
@@ -82,6 +85,8 @@ section("Giriş");
     { text: "Kadir Yiğit Aydınoğlu · 20040301009 · bireysel proje", options: { breakLine: true } },
     { text: "Veri: İBB Saatlik Trafik Yoğunluk Veri Seti (İBB Açık Veri Lisansı)" },
   ], { placeholder: "body" });
+  s.addImage({ path: R("fig_cover_map.png"), x: 9.1, y: 0.6, w: 3.65, h: 3.65 * 64 / 40, altText: "Anadolu yakası, hafta içi 18:00 ortalama hız haritası" });
+  txt(s, "Anadolu yakası · hafta içi 18:00 ortalama hız (yeşil hızlı, kırmızı yavaş)", { x: 8.6, y: 6.55, w: 4.6, h: 0.5, fontSize: 11, color: "A9B8C8", align: "center" });
 }
 
 {
@@ -125,9 +130,9 @@ section("Yöntem");
   ];
   items.forEach(([h, b], i) => {
     const x = 0.6 + (i % 2) * 6.15, y = 3.55 + Math.floor(i / 2) * 1.6;
-    card(s, x, y, 5.95, 1.35, HEX.light, "kart_" + i);
+    card(s, x, y, 5.95, 1.35, HEX.light, "kart_" + i, HEX.navy);
     txt(s, h, { x: x + 0.3, y: y + 0.18, w: 5.4, h: 0.4, fontSize: 17, bold: true, color: HEX.navy });
-    txt(s, b, { x: x + 0.3, y: y + 0.6, w: 5.4, h: 0.65, fontSize: 14 });
+    txt(s, b, { x: x + 0.3, y: y + 0.6, w: 5.4, h: 0.65, fontSize: 15 });
   });
 }
 
@@ -143,14 +148,14 @@ section("Yöntem");
     card(s, x, 1.45, 2.15, 1.35, i === 2 ? HEX.navy : i === 3 ? HEX.amber : HEX.light, "blok_" + i);
     const fc = i === 2 || i === 3 ? "FFFFFF" : HEX.navy;
     txt(s, h, { x: x + 0.1, y: 1.55, w: 1.95, h: 0.4, fontSize: 16, bold: true, color: fc, align: "center" });
-    txt(s, b, { x: x + 0.1, y: 1.95, w: 1.95, h: 0.75, fontSize: 13, color: fc, align: "center" });
+    txt(s, b, { x: x + 0.1, y: 1.95, w: 1.95, h: 0.75, fontSize: 14, color: fc, align: "center" });
     if (i < 4) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.18, y: 1.98, w: 0.3, h: 0.3, fill: { color: HEX.grey }, line: { color: HEX.grey }, objectName: "ok_" + i });
   });
-  txt(s, "Toplam 517.747 parametre · Adam · ReduceLROnPlateau · erken durdurma (doğrulama MAE) · 3 tohum", { x: 0.6, y: 2.95, w: 12, h: 0.35, fontSize: 13, color: HEX.grey });
-  card(s, 0.6, 3.55, 5.0, 2.65, HEX.light, "kart_A");
+  txt(s, "Toplam 517.747 parametre · Adam · ReduceLROnPlateau · erken durdurma (doğrulama MAE) · 3 tohum", { x: 0.6, y: 2.95, w: 12, h: 0.35, fontSize: 14, color: HEX.grey });
+  card(s, 0.6, 3.55, 5.0, 2.65, HEX.light, "kart_A", HEX.navy);
   txt(s, "A · sıfırdan", { x: 0.9, y: 3.75, w: 4.4, h: 0.45, fontSize: 20, bold: true, color: HEX.navy });
   bullets(s, ["Rastgele ağırlıklar", "Yalnızca Anadolu eğitim verisi", "20 epoch, öğrenme oranı 1e-3", "Ayar: 3 × 3 ızgara araması (doğrulamada)"], { x: 0.9, y: 4.35, w: 4.5, h: 2.2 });
-  card(s, 5.9, 3.55, 6.85, 2.65, "FBEFE2", "kart_B");
+  card(s, 5.9, 3.55, 6.85, 2.65, "FBEFE2", "kart_B", HEX.amber);
   txt(s, "B · aktarım öğrenmesi", { x: 6.2, y: 3.75, w: 6.3, h: 0.45, fontSize: 20, bold: true, color: HEX.amber });
   bullets(s, [
     "Ön eğitim: Avrupa yakası, Tem 2021 – Mar 2024, 5 epoch",
@@ -179,9 +184,9 @@ section("Yöntem");
     const best = v === "3,433";
     return { text: v, options: { align: j ? "center" : "left", bold: best || j === 0, color: best ? "FFFFFF" : HEX.ink, fill: { color: best ? HEX.teal : "FFFFFF" } } };
   }))), { x: 6.9, y: 2.0, w: 5.8, colW: [1.6, 1.4, 1.4, 1.4], fontSize: 15, border: { type: "solid", pt: 0.75, color: HEX.line }, rowH: 0.5 });
-  card(s, 6.9, 4.35, 5.8, 1.55, HEX.light, "secim");
+  card(s, 6.9, 4.35, 5.8, 1.55, HEX.light, "secim", HEX.teal);
   txt(s, "Seçilen: lr 1e-3, gizli 64 → 3 tohum × 20 epoch: doğrulama MAE 3,33 ± 0,01", { x: 7.2, y: 4.55, w: 5.3, h: 1.2, fontSize: 16, color: HEX.navy, bold: true, valign: "middle" });
-  txt(s, "Tüm seçimler yalnızca doğrulama kümesiyle yapıldı; test kümesi en sonda bir kez kullanıldı.", { x: 0.6, y: 5.3, w: 5.6, h: 0.8, fontSize: 14, color: HEX.grey, italic: true });
+  txt(s, "Tüm seçimler yalnızca doğrulama kümesiyle yapıldı; test kümesi en sonda bir kez kullanıldı.", { x: 0.6, y: 5.3, w: 5.6, h: 0.8, fontSize: 15, color: HEX.grey, italic: true });
 }
 
 section("Sonuçlar");
@@ -202,7 +207,7 @@ section("Sonuçlar");
   const vals = [4.483, 4.189, 3.946, 3.541, 3.513, 3.485, 3.449];
   s.addChart(pres.charts.BAR, [{ name: "Test MAE", labels, values: vals }], Object.assign({
     x: 0.6, y: 1.35, w: 7.6, h: 5.3, barDir: "bar", catAxisOrientation: "maxMin",
-    chartColors: ["A9B8C8", "A9B8C8", "E8B98A", "E8B98A", HEX.navy, HEX.amber, HEX.teal],
+    chartColors: ["C9D1DA", "C9D1DA", "8A97A8", "E3A869", HEX.navy, HEX.amber, HEX.teal],
     varyColors: true,
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", dataLabelFontSize: 13, dataLabelColor: HEX.ink,
     valAxisMinVal: 3.0, valAxisMaxVal: 4.8, valAxisMajorUnit: 0.3, valAxisLabelFormatCode: "0.0",
@@ -241,13 +246,13 @@ section("Sonuçlar");
     "Hata analizinde en iyi A modelinin ve en iyi B senaryosu B3'ün tohum sıfır tahminlerine baktım. Soldaki grafik tahmin ile gerçeği karşılaştırıyor, üstte A, altta B3; iki model de aynı biçimde yanılıyor: noktalar köşegene yakın, ancak 120 kilometrenin üstü hiç tahmin edilmiyor ve en düşük hızlar biraz yukarı çekiliyor. " +
     "En büyük 30 hatanın yarısından fazlası yalnızca iki hücrede toplanıyor ve çoğunda gerçek hız 130 ile 199 kilometre arasında, genellikle gece. Bunlar büyük olasılıkla tek bir aracın yansıdığı aykırı ölçümler; bu hataların 12'si A modelinde de aynı hücre ve saatte var, yani sorun modelde değil veride. " +
     "Sağ alttaki grafikte saate göre hata var: gece iki ile dört arası, araç az ve ölçüm seyrekken, ve akşam altıdaki zirvede hata en yüksek; öğle saatlerinde en düşük.");
-  s.addImage({ path: R("fig_pred_true_AB.png"), x: 0.5, y: 1.3, w: 8.6, h: 8.6 * 1080 / 1800, altText: "A ve B3 test tahmin–gerçek dağılımı, 1–3 saat ufuk" });
+  s.addImage({ path: R("fig_pred_true_AB.png"), x: 0.5, y: 1.4, w: 7.9, h: 7.9 * 1080 / 1800, altText: "A ve B3 test tahmin–gerçek dağılımı, 1–3 saat ufuk" });
   bullets(s, [
     "A ve B3 aynı biçimde yanılıyor; 120 km/sa üstü tahmin edilmiyor (L1 kaybı)",
     "En büyük 30 hatanın 16’sı 2 hücrede; gerçek hız 130–199 km/sa → aykırı ölçüm",
     "12’si A’da da aynı yerde: model değil, veri kaynaklı",
-  ], { x: 9.3, y: 1.35, w: 3.6, h: 3.1, fontSize: 13 });
-  s.addImage({ path: R("fig_mae_by_hour_AB.png"), x: 9.2, y: 4.6, w: 3.9, h: 3.9 * 450 / 1050, altText: "A ve B3 test MAE, günün saatine göre" });
+  ], { x: 8.75, y: 1.45, w: 4.05, h: 3.0, fontSize: 15 });
+  s.addImage({ path: R("fig_mae_by_hour_AB.png"), x: 8.6, y: 4.6, w: 4.4, h: 4.4 * 450 / 1050, altText: "A ve B3 test MAE, günün saatine göre" });
 }
 
 section("Sonuç");
@@ -260,8 +265,10 @@ section("Sonuç");
     { text: "Tam veride B3 ≈ A (fark 0,03 < SS) · %10 veride B3, A’dan 0,25 km/sa iyi", options: { bullet: true, breakLine: true } },
     { text: "B3 (tam) < B2 (son blok) < B1 (yalnızca başlık): tüm gövde uyarlanmalı", options: { bullet: true, breakLine: true } },
     { text: "Sınırlılıklar: tek şehir, aykırı ölçümler, hava/kaza bilgisi yok, 20 epoch bütçesi, 3 tohum", options: { bullet: true, breakLine: true } },
-    { text: "github.com/kyaydinoglu/FET312-istanbul-trafik", options: { bullet: false, color: "E8B98A" } },
+    { text: "github.com/kyaydinoglu/FET312-istanbul-trafik", options: { bullet: false, color: "E3A869" } },
   ], { placeholder: "body", paraSpaceAfter: 8 });
+  s.addImage({ path: R("fig_cover_map.png"), x: 9.1, y: 0.6, w: 3.65, h: 3.65 * 64 / 40, altText: "Anadolu yakası, hafta içi 18:00 ortalama hız haritası" });
+  txt(s, "Anadolu yakası · hafta içi 18:00 ortalama hız (yeşil hızlı, kırmızı yavaş)", { x: 8.6, y: 6.55, w: 4.6, h: 0.5, fontSize: 11, color: "A9B8C8", align: "center" });
 }
 
 (async () => {
