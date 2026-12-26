@@ -10,6 +10,8 @@ if 'google.colab' in sys.modules:
     from google.colab import drive
     drive.mount('/content/drive')
     root = Path('/content/drive/MyDrive/proje')
+    if not root.exists():
+        subprocess.run(['git', 'clone', '--depth', '1', 'https://github.com/kyaydinoglu/FET312-istanbul-trafik.git', str(root)], check=True)
 else:
     root = Path.cwd()
     if root.name == 'notebooks':
@@ -41,8 +43,8 @@ def code(*lines):
 NB = {
     1: [
         md("# 1. Veri: indirme, ızgara, bölünmeler, keşif",
-           "İBB Saatlik Trafik Yoğunluk Veri Seti (İBB Açık Veri Lisansı). Temmuz 2021 – Ocak 2025 arası 43 aylık CSV indirilir,",
-           "Anadolu (hedef) ve Avrupa (kaynak) yakası geohash-6 ızgaralarına dönüştürülür."),
+           "İBB Saatlik Trafik Yoğunluk Veri Seti (İBB Açık Veri Lisansı). Temmuz 2021 – Ocak 2025 arasındaki 43 aylık veriden hazırlanan",
+           "Anadolu (hedef) ve Avrupa (kaynak) yakası geohash-6 ızgaraları indirilir ve SHA-256 ile doğrulanır."),
         code(SETUP),
         code("!python -m src.download            # ~5 GB, bir kez"),
         code("!python -m src.build_grid          # data/processed/{anadolu,avrupa}.npz"),
@@ -147,9 +149,7 @@ def clean(cells):
         c["source"] = "\n".join(lines).splitlines(True)
     return cells
 
-NB[1][2:4] = [code("if not all((root / 'data/processed' / f'{side}.npz').exists() for side in ('anadolu','avrupa')):",
-                   "    run(sys.executable, '-m', 'src.download')",
-                   "    run(sys.executable, '-m', 'src.build_grid')")]
+NB[1][2:4] = [code("run(sys.executable, '-m', 'src.fetch_processed')")]
 NB[4].insert(2,code("from src.comparison import comparison",
                    "display(comparison(root / 'results'))"))
 NB[4].insert(3,md("Kayıtlı deneyde B3, tam veride A’dan 0,028 km/sa daha düşük test MAE’si verdi. Bu fark üç tohumdaki değişime yakın. B1 ve B2’nin geride kalması, iki yaka arasında ilk katmanları da uyarlamanın yararlı olabileceğini gösteriyor. Son %10 pencerede fark 0,25’e çıktı. Hücre seçimi ve A’nın ölçekleri tüm eğitim yılına dayanıyor. ★ sütun minimumudur. B2 ve B3 sürelerine B1 dahildir.",

@@ -41,7 +41,7 @@ pip install -r requirements.txt
 
 ### Kayıtları inceleme ve yeni eğitim
 
-ZIP içindeki `proje` klasörünü Google Drive’da doğrudan `MyDrive/proje` konumuna kopyalayın. Colab’da defterleri 1–4 sırasıyla açın ve her defterde ilk kod hücresini çalıştırın. Kopya kendi kodunu kullanır. GitHub anahtarı gerekmez. İşlenmiş iki NPZ dosyası varsa ilk defter indirme ve dönüştürmeyi atlar. Ham CSV’lerden üretmek için `python -m src.download` ve ardından `python -m src.build_grid` çalıştırın.
+ZIP içindeki `proje` klasörünü Google Drive’da doğrudan `MyDrive/proje` konumuna kopyalayın. Colab’da defterleri 1–4 sırasıyla açın ve her defterde ilk kod hücresini çalıştırın. Kopya kendi kodunu kullanır. GitHub anahtarı gerekmez. Drive’da proje klasörü yoksa ilk hücre herkese açık depoyu klonlar. İlk defter [işlenmiş verileri](https://github.com/kyaydinoglu/FET312-istanbul-trafik/releases/tag/colab-girdiler) indirir ve SHA-256 ile doğrular. Yerelde aynı adım için `python -m src.fetch_processed` çalıştırın. Farklı yerel dosyaların üzerine yazılmaz. [Eğitilmiş ağırlıklar](https://github.com/kyaydinoglu/FET312-istanbul-trafik/releases/tag/agirliklar) ayrıca indirilebilir. Ham CSV’lerden ayrı bir kopyada üretmek için `python -m src.download` ve ardından `python -m src.build_grid` çalıştırın.
 
 Yalnızca kayıtlı karşılaştırmayı görmek için 4. defterin ilk iki kod hücresi yeterlidir. Yerelde proje kökünde `python -m src.comparison` aynı tabloyu verir. İşlenmiş verilerle bölünmeleri ve metrik kayıtlarını kontrol etmek için proje kökünde `python -m src.verify` çalıştırın. Kayıtlı deney `results/` altında korunur. Yeni eğitim için defterler `deney1/` dizinini kullanır. Ayrı bir tekrar için dört defterde de aynı yeni dizin adını seçip oturumu yeniden başlatın. Terminalde tablo komutundan **sonra**, eğitimden **önce** aşağıdaki değişkeni ayarlayın.
 
@@ -59,7 +59,7 @@ Tam veride test MAE’si A için 3,513, B3 için 3,485 km/sa. U-Net 3,449 ile en
 
 | Not defteri | Ne yapar | Komutlar | Süre (T4) |
 |---|---|---|---|
-| `notebooks/…_FET312_1.ipynb` | İndirme, ızgara, bölünme, veri keşfi | `python -m src.download` · `python -m src.build_grid` · `python -m src.data` | ~15 dk (CPU) |
+| `notebooks/…_FET312_1.ipynb` | İşlenmiş ızgaralar, bölünme, veri keşfi | `python -m src.fetch_processed` · `python -m src.data` | ~15 dk (CPU) |
 | `notebooks/…_FET312_2.ipynb` | Temel modeller, A için arama, A 3 tohum | `python -m src.evaluate --split val` · `bash tools/run_search_A.sh` · `bash tools/run_A_final.sh` | ~4 sa |
 | `notebooks/…_FET312_3.ipynb` | Ön eğitim, B1/B2/B3, MLP, U-Net, veri miktarı deneyi, öğrenme eğrileri | `bash tools/run_B.sh` · `bash tools/run_Bpart.sh` · `bash tools/run_fraction.sh` · `python -m src.plots curves_mean` | ~7 sa |
 | `notebooks/…_FET312_4.ipynb` | Yeni deneyin testi, hata analizi (A ve en iyi B: B3) | `python -m src.evaluate --split test --final` · `python -m src.plots compare A B2 A B3` | ~10 dk |
