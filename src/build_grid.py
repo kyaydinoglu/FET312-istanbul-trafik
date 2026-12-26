@@ -65,8 +65,7 @@ def build(r: Region, train_period):
     for m in months:
         f = RAW / f"traffic_density_{m}.csv"
         if not f.exists():
-            print("eksik dosya, atlandı:", f.name)
-            continue
+            raise FileNotFoundError(f)
         for ch in pd.read_csv(f, usecols=["DATE_TIME", "GEOHASH", "AVERAGE_SPEED", "NUMBER_OF_VEHICLES"],
                               chunksize=2_000_000):
             ch["GEOHASH"] = ch["GEOHASH"].astype(str).str[:6]

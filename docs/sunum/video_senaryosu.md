@@ -1,13 +1,13 @@
 # Sunum videosu — konuşma metni
 
 FET312 · Group2 · Kadir Yiğit Aydınoğlu (20040301009). Slaytlar: `KadirYigitAydinoglu_20040301009_Group2_FET312_Presentation.pptx`.
-Toplam ~1040 kelime ≈ 8.7 dakika (dakikada ~120 kelime). Sınır: 10 dakika.
+Konuşma metni 838 kelime. Dakikada 110 kelimeyle yaklaşık 7.6 dakika. Süre sınırı 10 dakika.
 
 Kayıt: PowerPoint → Slayt Gösterisi → Kaydet; bitince Dosya → Dışa Aktar → Video (.mp4, 1080p). Dosya 100 MB’ı aşarsa 720p seç.
 
 ## 1. Anadolu yakasında trafik hızını tahmin etmek: sıfırdan mı, aktarım öğrenmesiyle mi?
 
-Merhaba, ben Kadir Yiğit Aydınoğlu, öğrenci numaram 20040301009. Bu, FET312 Derin Öğrenme dersi için bireysel olarak hazırladığım final projesinin sunumu; grup adım Group2. Projede İstanbul'un saatlik trafik verisiyle Anadolu yakasında bir sonraki bir ila üç saatin ortalama hız haritasını tahmin ediyorum. Aynı ConvLSTM modelini iki kez eğittim: bir kez sıfırdan, bir kez de Avrupa yakasında önceden eğitip Anadolu'ya aktararak.
+Merhaba, ben Kadir Yiğit Aydınoğlu. Öğrenci numaram 20040301009. Group2 adıyla bireysel hazırladığım projede İstanbul trafiğini inceledim. Diyelim ki Anadolu yakasında akşam altıdaki trafik hızını tahmin edeceğiz. Avrupa yakasında daha önce gördüğümüz trafik örüntüleri bu tahmini iyileştirir mi? Bunu ölçmek için aynı ağı iki farklı şekilde eğittim.
 
 ## 2. Soru: Avrupa yakasında öğrenilen bilgi Anadolu’ya taşınır mı?
 
@@ -23,7 +23,7 @@ Her iki model de aynı mimariyi kullanıyor. Girdi 12 saatlik, altı kanallı bi
 
 ## 5. Temel modeller ve doğrulamada ayar seçimi
 
-Karşılaştırmanın anlamlı olması için önce basit temel modeller kurdum. En güçlüsü mevsimsel naive: bir hafta önceki aynı saatin hızını tahmin olarak veriyor ve doğrulamada 4,16 kilometre ortalama mutlak hata yapıyor. Ek olarak hücre bazında küçük bir MLP ve uzamsal karşılaştırma için bir U-Net de eğittim. A modelinin ayarları için öğrenme oranı ve gizli kanal sayısı üzerinde üçe üç ızgara araması yaptım; dokuz çalıştırma, tohum sıfır, en fazla 12 epoch. En iyisi öğrenme oranı 1e-3 ve gizli boyut 64 oldu; dokuz ayarın hepsi mevsimsel naive'i geçti. Bu seçimlerin hiçbirinde test kümesini kullanmadım; test yalnızca en sonda bir kez açıldı.
+İlk karşılaştırmam çok basit bir tahminle. Geçen hafta bugün, aynı saatte hız neyse onu kullanıyorum. Bu yöntem doğrulamada yaklaşık 4,16 kilometre/saat hata verdi. Son değeri taşımaktan ve doğrusal regresyondan daha iyi. Sağdaki tabloda üç öğrenme oranı ve üç kanal sayısıyla yaptığım dokuz denemeyi görüyorsunuz. En düşük doğrulama hatasını 64 kanal ve binde bir öğrenme oranıyla aldım. Bu ayarı üç farklı tohumla yeniden eğittim. Kısmi ince ayarı ilk testlerden sonra ekledim ve yalnızca bu yeni modeli ayrıca test ettim.
 
 ## 6. Öğrenme eğrileri: aşırı öğrenme yok, B3 A’ya yetişiyor
 
@@ -31,16 +31,16 @@ Her model için eğitim ve doğrulama kaybı ayrı panelde, sağ altta da ana ö
 
 ## 7. Test sonuçları: B3 ≈ A, B2 ve B1 geride
 
-Şimdi test kümesi, yani Ekim 2024 ile Ocak 2025 arası; bu küme yalnızca bir kez kullanıldı. Grafikte üç tohumun ortalama test MAE'si var. Mevsimsel naive 4,48. ConvLSTM A 3,51 ile bunu yaklaşık yüzde 22 geçiyor. Doğrulamaya göre en iyi B senaryosu tam ince ayar, yani B3: 3,49, A'dan yalnızca 0,03 daha iyi; bu fark tohumlar arasındaki standart sapmanın içinde, dolayısıyla anlamlı saymıyorum. Yalnızca son bloğu açan B2 3,54 ile biraz geride, yalnızca başlığı eğitilen B1 ise 3,95 ile açıkça geride. Yani ağın ne kadarı uyarlanırsa sonuç o kadar iyi: Avrupa'da öğrenilen ilk katmanlar Anadolu'ya olduğu gibi uymuyor. İlginç bir sonuç da U-Net'in 3,45 ile en iyi model olması; üstelik yaklaşık sekiz kat daha hızlı eğitiliyor. RMSE ve MAPE'de sıralama aynı; sıkışıklık F1'inde de ilk iki U-Net ve B3.
+Grafikte kısa çubuk daha düşük hata demek. Sıfırdan eğittiğim A modeli 3,51 ile haftalık tahmine göre hatayı yaklaşık yüzde 22 azalttı. B3 ise 3,49’a indi. Yuvarlamadan önce fark 0,028 kilometre/saat. Bu, üç eğitim arasında gördüğüm değişime yakın. O yüzden tam veride aktarımın belirgin bir üstünlüğü olduğunu söyleyemiyorum. Yalnızca başlığı eğitince hata 3,95’e, son bloğu da açınca 3,54’e geliyor. Ek karşılaştırma için eğittiğim U-Net, 3,45 ile en düşük hatayı verdi.
 
 ## 8. Hedef veri azaldıkça aktarım öğrenmesi kazanıyor
 
-Araştırma sorusunun ikinci yarısı için aynı deneyi eğitim verisinin yüzde 10'u ve yüzde 25'iyle tekrarladım. Grafik test MAE'sini gösteriyor. Tam veride iki çizgi neredeyse üst üste. Veri azaldıkça A hızla kötüleşiyor: yüzde 10'da 4,16. Tam ince ayarlı B3 ise 3,90'da kalıyor. Fark yüzde 25'te 0,10, yüzde 10'da 0,25 kilometre ve her üç tohumda da aynı yönde; standart sapmanın birkaç katı. Yani ön eğitim bir tür veri yerine geçiyor: Anadolu'da yalnızca bir aylık veri olsa, Avrupa'da öğrenilen trafik dinamikleri belirgin bir kazanç sağlıyor; bir yıllık veri olduğunda ise model bunları kendisi öğrenebiliyor.
+Peki, elimde daha az eğitim örneği olsaydı ne değişirdi? Grafiği sağdan sola okuyalım. Önce tüm pencereleri, sonra son dörtte birini, en son da son yüzde onunu kullandım. İki çizgi arasındaki fark 0,028’den 0,103’e ve ardından 0,251 kilometre/saate çıkıyor. Son iki deneyde üç tohumun üçünde de B3 daha iyi. Burada hücre seçimiyle A’nın normalizasyonu yine bütün eğitim yılına dayanıyor. Ayrıca son pencereleri aldığım için mevsim de değişiyor. Bu yüzden farkın tamamını veri miktarına bağlayamam.
 
 ## 9. Tipik hatalar: aykırı ölçümler, gece ve akşam zirvesi
 
-Hata analizinde en iyi A modelinin ve en iyi B senaryosu B3'ün tohum sıfır tahminlerine baktım. Soldaki grafik tahmin ile gerçeği karşılaştırıyor, üstte A, altta B3; iki model de aynı biçimde yanılıyor: noktalar köşegene yakın, ancak 120 kilometrenin üstü hiç tahmin edilmiyor ve en düşük hızlar biraz yukarı çekiliyor. En büyük 30 hatanın yarısından fazlası yalnızca iki hücrede toplanıyor ve çoğunda gerçek hız 130 ile 199 kilometre arasında, genellikle gece. Bunlar büyük olasılıkla tek bir aracın yansıdığı aykırı ölçümler; bu hataların 12'si A modelinde de aynı hücre ve saatte var, yani sorun modelde değil veride. Sağ alttaki grafikte saate göre hata var: gece iki ile dört arası, araç az ve ölçüm seyrekken, ve akşam altıdaki zirvede hata en yüksek; öğle saatlerinde en düşük.
+Soldaki grafiklerde üst sıra A, alt sıra B3. Nokta köşegenden uzaklaştıkça hata büyüyor. İki model de çok düşük hızları yüksek tahmin etme eğiliminde. Tohum sıfır için her modelin en büyük 30 hatasını karşılaştırdım. Hücre, saat ve tahmin ufkunu birlikte sayınca 27 kayıt ortak. Aynı hücre ve saat için farklı ufukları birleştirince 12 ortak olay kalıyor. B3’ün en büyük 30 hatasından 16’sı iki hücrede toplanıyor. Ölçümlerin doğru olup olmadığını elimdeki veriden ayıramıyorum. Sağdaki grafikte hatanın gece iki ile dört arasında ve akşam altıda yükseldiğini görebilirsiniz.
 
 ## 10. Sonuç: aktarım öğrenmesi, veri azken işe yarıyor
 
-Özetlersem: ConvLSTM, en iyi temel modeli test kümesinde yüzde 22 geçiyor. Avrupa yakasında ön eğitim, Anadolu'da bir yıllık veri varken anlamlı bir kazanç sağlamıyor; ama hedef veri yüzde 10'a indiğinde hatayı 0,25 kilometre azaltıyor. Üç senaryonun en iyisi tam ince ayar; yalnızca başlığı ya da yalnızca son bloğu eğitmek yetmiyor, gövdenin tamamının uyarlanması gerekiyor. Sınırlılıklar: tek şehir ve tek veri kaynağı var; ölçümün hangi araçlardan geldiğini bilmiyoruz ve 130 kilometreyi aşan aykırı değerleri temizlemedim. Hava durumu, kaza ve etkinlik bilgisi yok. Eğitim bütçesi de sınırlıydı: 20 epoch ve beş epoch ön eğitim. Sonraki adımlar hava durumu özellikleri, daha uzun ön eğitim ve U-Net'in iyi sonucu nedeniyle mimari karşılaştırmanın genişletilmesi olabilir. Kod, not defterleri ve rapor GitHub deposunda. Dinlediğiniz için teşekkürler.
+Başta sorduğum soruya dönersem, bir yıllık eğitim verisiyle Avrupa yakasındaki ön eğitimin katkısı küçük kaldı. Daha az pencereyle eğittiğimde ise tam ince ayarın avantajı arttı. Bu sonucu başka bir şehirde ve farklı mevsimlerden seçilmiş eşit sayıda pencereyle sınamak isterdim. U-Net’in daha kısa sürede daha düşük hata vermesi de önemli. Bir sonraki deneyde onu da aynı aktarım koşullarında karşılaştırırdım. Kod ve sonuçlar ekrandaki GitHub adresinde. Dinlediğiniz için teşekkürler.

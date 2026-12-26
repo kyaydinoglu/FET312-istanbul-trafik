@@ -116,7 +116,7 @@ def errors(tag):
         ax[h].plot(lim, lim, "r--", lw=1)
         ax[h].set(xlabel="gerçek (km/sa)", ylabel="tahmin (km/sa)", title=f"{h + 1} saat sonrası")
     fig.tight_layout()
-    fig.savefig(RESULTS / "fig_pred_true.png", dpi=150)
+    fig.savefig(RESULTS / f"fig_pred_true_{tag}.png", dpi=150)
     err = np.where(m, np.abs(pred - true), -1)
     flat = np.argsort(err.ravel())[::-1][:30]
     k, h, i, j = np.unravel_index(flat, err.shape)
@@ -130,7 +130,7 @@ def errors(tag):
     by = [np.nanmean(abs_err[hrs == hh]) if (hrs == hh).any() else np.nan for hh in range(24)]
     fig, ax = plt.subplots(figsize=(6, 3))
     ax.bar(range(24), by)
-    ax.set(xlabel="saat", ylabel="MAE (km/sa)", title=f"{tag}: saate göre test MAE")
+    ax.set(xlabel="saat", ylabel="MAE (km/sa)", title=f"{NAMES.get(tag, tag)}: saate göre test MAE")
     fig.tight_layout()
     fig.savefig(RESULTS / f"fig_mae_by_hour_{tag}.png", dpi=150)
 

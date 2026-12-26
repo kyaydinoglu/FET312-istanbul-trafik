@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eu
 cd "$(dirname "$0")/.."
 for f in 10 25; do
   fr=$(python -c "print($f/100)")

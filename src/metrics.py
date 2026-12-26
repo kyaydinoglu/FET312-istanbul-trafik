@@ -5,8 +5,9 @@ from .config import CONGESTION_RATIO, HORIZON, MAPE_MIN_SPEED
 
 def free_flow(grid, train_period):
     s = grid.speed[grid.period_mask(*train_period)]
-    with np.errstate(all="ignore"):
-        ff = np.nanpercentile(s, 95, axis=0)
+    ff = np.full(s.shape[1:], np.nan)
+    valid = np.isfinite(s).any(axis=0)
+    ff[valid] = np.nanpercentile(s[:, valid], 95, axis=0)
     return np.nan_to_num(ff, nan=np.nanmean(ff))
 
 

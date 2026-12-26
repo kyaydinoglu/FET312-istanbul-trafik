@@ -16,8 +16,9 @@ DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 def cell_mean(g):
     s = g.speed[g.period_mask(*SPLITS["train"])]
-    with np.errstate(all="ignore"):
-        m = np.nanmean(s, 0)
+    m = np.full(s.shape[1:], np.nan, dtype=np.float32)
+    valid = np.isfinite(s).any(axis=0)
+    m[valid] = np.nanmean(s[:, valid], axis=0)
     return np.nan_to_num(m, nan=np.nanmean(m))
 
 
@@ -98,11 +99,11 @@ def model_predict(tag, seed, split):
         norm = Normalizer(Grid(SOURCE.name), SOURCE_SPLITS["train"])
     else:
         norm = Normalizer(tgt, SPLITS["train"])
-    run = (tag[:-1] if "_" in tag else "B") if tag.startswith("B") else tag
+    run = (tag[:-1] if "_" in tag else "B") if tag.startswith("B") and tag != "Bpart" else tag
     cfg = TrainCfg(**json.loads((RESULTS / f"cfg_{run}.json").read_text()))
     name = "convlstm" if tag[0] in "AB" else tag
     model = build_model(name, cfg).to(DEV)
-    model.load_state_dict(torch.load(CKPT / f"{tag}_s{seed}.pt", map_location=DEV))
+    model.load_state_dict(torch.load(CKPT / f"{tag}_s{seed}.pt", map_location=DEV, weights_only=True))
     model.eval()
     ds = WindowDataset(tgt, norm, window_starts(tgt, *SPLITS[split]))
     preds = []
@@ -128,13 +129,17 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=TrainCfg().seeds)
     a = ap.parse_args()
     flag = RESULTS / "TEST_USED"
+    if len(set(a.seeds)) != len(a.seeds) or (a.add and len(set(a.add)) != len(a.add)):
+        ap.error("Yinelenen tohum veya model")
+    if a.split == "val" and flag.exists():
+        raise SystemExit("Yeni deney için FET312_RUN ayarlayın.")
     if a.split == "test" and a.final and a.add:
         return add_to_test(a.add, a.seeds)
     if a.split == "test":
         if not a.final:
             raise SystemExit("Test kümesi yalnızca en sonda, --final ile bir kez kullanılır.")
-        if flag.exists():
-            raise SystemExit(f"Test kümesi zaten kullanıldı ({flag.read_text().strip()}).")
+        if flag.exists() or (RESULTS / "test_baselines_and_models.csv").exists():
+            raise SystemExit("Test kümesi zaten kullanıldı.")
     RESULTS.mkdir(parents=True, exist_ok=True)
 
     tgt = Grid(TARGET.name)
@@ -153,6 +158,8 @@ def main():
 
     if a.split == "test":
         sel = json.loads((RESULTS / "selected.json").read_text())["models"]
+        if not sel or len(set(sel)) != len(sel):
+            raise SystemExit("Model listesi boş veya yinelenmiş.")
         for tag in sel:
             for seed in a.seeds:
                 pred = model_predict(tag, seed, "test")
@@ -160,7 +167,6 @@ def main():
                 if seed == 0:
                     np.savez_compressed(RESULTS / f"test_preds_{tag}.npz", pred=pred.astype(np.float16),
                                         starts=starts)
-        flag.write_text(pd.Timestamp.now().isoformat())
 
     df = pd.DataFrame(rows)
     df.to_csv(RESULTS / f"{a.split}_baselines_and_models.csv", index=False)
@@ -170,6 +176,8 @@ def main():
         df = pd.concat([df, v[[c for c in v.columns if c in df.columns or c in ("params", "trainable", "sec")]]])
     s = summarize(df)
     s.to_csv(RESULTS / f"{a.split}_summary.csv")
+    if a.split == "test":
+        flag.write_text(pd.Timestamp.now().isoformat())
     print(s[["mae", "rmse", "mape", "f1"]])
 
 
@@ -188,11 +196,12 @@ def add_to_test(tags, seeds):
             rows.append({"model": tag, "seed": seed, **score(pred, tgt, starts, ff)})
             if seed == 0:
                 np.savez_compressed(RESULTS / f"test_preds_{tag}.npz", pred=pred.astype(np.float16), starts=starts)
-        flag.write_text(pd.Timestamp.now().isoformat())
     df = pd.concat([old, pd.DataFrame(rows)])
     df.to_csv(RESULTS / "test_baselines_and_models.csv", index=False)
     s = summarize(df)
     s.to_csv(RESULTS / "test_summary.csv")
+    for tag in tags:
+        (RESULTS / f"TEST_USED_{tag}").write_text(pd.Timestamp.now().isoformat())
     print(s[["mae", "rmse", "mape", "f1"]])
 
 

@@ -18,14 +18,14 @@ ConvLSTM'den daha düşük MAE ile tahmin eder mi? Hedef eğitim verisi azaldı�
 
 ## Veri alt kümesi ve bölünme
 
-Ham veri 7,5 GB olduğu için yalnızca Temmuz 2021 – Ocak 2025 arası ve iki yaka ızgarası kullanılır
+Çalışma için yalnızca Temmuz 2021 – Ocak 2025 arası ve iki yaka ızgarası kullanılır
 (2020 – Haziran 2021 pandemi kısıtlamaları nedeniyle dışarıda). Tüm sınırlar `src/config.py` içindedir.
 
 | Küme | Bölge | Dönem |
 |---|---|---|
 | Eğitim | Anadolu | 1 Tem 2023 – 30 Haz 2024 |
 | Doğrulama | Anadolu | 1 Tem – 30 Eyl 2024 |
-| Test (bir kez) | Anadolu | 1 Eki 2024 – 31 Oca 2025 |
+| Test (model başına bir kez) | Anadolu | 1 Eki 2024 – 31 Oca 2025 |
 | Ön eğitim (B) | Avrupa | 1 Tem 2021 – 31 Mar 2024 (erken durdurma: Nis–Haz 2024) |
 
 Bölünme zamana göredir; 15 saatlik pencerenin (12 girdi + 3 hedef) tamamı tek bir kümede olmalıdır.
@@ -39,10 +39,21 @@ kesişmez; kaynak dönem hedefin doğrulama/test döneminden önce biter.
 pip install -r requirements.txt
 ```
 
-Colab'da (T4 GPU) her not defterinin ilk hücresi depoyu klonlar, bağımlılıkları kurar ve `data/`,
-`results/`, `checkpoints/` klasörlerini Google Drive'daki `MyDrive/FET312/` altına bağlar; böylece
-oturum kapansa da veri ve sonuçlar kalır. Depo gizliyse Colab'ın Gizli anahtarlar (🔑) bölümüne
-`GITHUB_TOKEN` eklenir. Veri ve model ağırlıkları depoya konmaz (`.gitignore`).
+### Kayıtları inceleme ve yeni eğitim
+
+ZIP içindeki `proje` klasörünü Google Drive’da doğrudan `MyDrive/proje` konumuna kopyalayın. Colab’da defterleri 1–4 sırasıyla açın ve her defterde ilk kod hücresini çalıştırın. Kopya kendi kodunu kullanır. GitHub anahtarı gerekmez. İşlenmiş iki NPZ dosyası varsa ilk defter indirme ve dönüştürmeyi atlar. Ham CSV’lerden üretmek için `python -m src.download` ve ardından `python -m src.build_grid` çalıştırın.
+
+Yalnızca kayıtlı karşılaştırmayı görmek için 4. defterin ilk iki kod hücresi yeterlidir. Yerelde proje kökünde `python -m src.comparison` aynı tabloyu verir. İşlenmiş verilerle bölünmeleri ve metrik kayıtlarını kontrol etmek için proje kökünde `python -m src.verify` çalıştırın. Kayıtlı deney `results/` altında korunur. Yeni eğitim için defterler `deney1/` dizinini kullanır. Ayrı bir tekrar için dört defterde de aynı yeni dizin adını seçip oturumu yeniden başlatın. Terminalde tablo komutundan **sonra**, eğitimden **önce** aşağıdaki değişkeni ayarlayın.
+
+```bash
+export FET312_RUN="$PWD/deney1"
+```
+
+Terminalde son testten önce dördüncü defterdeki model listesini kullanın. Yeni deneyin `results/selected.json` dosyası defterde otomatik oluşturulur. Eski deneyin listesi sonradan eklenen Bpart’ı içermez.
+
+### Bulgular
+
+Tam veride test MAE’si A için 3,513, B3 için 3,485 km/sa. U-Net 3,449 ile en düşük hatayı verdi. Son %25 ve %10 eğitim pencerelerinde A ile B3 arasındaki ortalama farklar 0,103 ve 0,251 km/sa. Hücreler, A’nın normalizasyonu ve sıkışıklık eşiği tüm eğitim yılından hesaplandı. Pencere sayısı ve takvim dönemi beraber değişti. Bu deney kısa geçmişli yeni bir bölgenin koşullarını tam olarak temsil etmiyor.
 
 ## Yeniden üretme (sırasıyla)
 
@@ -51,9 +62,9 @@ oturum kapansa da veri ve sonuçlar kalır. Depo gizliyse Colab'ın Gizli anahta
 | `notebooks/…_FET312_1.ipynb` | İndirme, ızgara, bölünme, veri keşfi | `python -m src.download` · `python -m src.build_grid` · `python -m src.data` | ~15 dk (CPU) |
 | `notebooks/…_FET312_2.ipynb` | Temel modeller, A için arama, A 3 tohum | `python -m src.evaluate --split val` · `bash tools/run_search_A.sh` · `bash tools/run_A_final.sh` | ~4 sa |
 | `notebooks/…_FET312_3.ipynb` | Ön eğitim, B1/B2/B3, MLP, U-Net, veri miktarı deneyi, öğrenme eğrileri | `bash tools/run_B.sh` · `bash tools/run_Bpart.sh` · `bash tools/run_fraction.sh` · `python -m src.plots curves_mean` | ~7 sa |
-| `notebooks/…_FET312_4.ipynb` | Test kümesi (bir kez), hata analizi (A ve en iyi B: B3) | `python -m src.evaluate --split test --final` · `python -m src.plots compare A B2 A B3` | ~10 dk |
+| `notebooks/…_FET312_4.ipynb` | Yeni deneyin testi, hata analizi (A ve en iyi B: B3) | `python -m src.evaluate --split test --final` · `python -m src.plots compare A B2 A B3` | ~10 dk |
 
-Tohumlar 0, 1, 2. Her çalıştırma `results/history/<etiket>_s<tohum>.csv` (epoch başına kayıp/MAE),
+Tohumlar 0, 1, 2. Her eğitim `results/history/<etiket>_s<tohum>.csv` (epoch başına kayıp/MAE),
 `results/val_runs.csv` (parametre ve eğitilebilir parametre sayısı, süre, doğrulama metrikleri) ve
 `results/cfg_<etiket>.json` yazar. Test kümesi `results/TEST_USED` dosyasıyla kilitlenir.
 
@@ -94,7 +105,7 @@ src/metrics.py      MAE, RMSE, MAPE, sıkışıklık F1
 src/plots.py        öğrenme eğrileri, veri miktarı eğrisi, tahmin–gerçek, en büyük hatalar
 notebooks/          KadirYigitAydinoglu_20040301009_Group2_FET312_{1..4}.ipynb
 docs/               proje önerisi ve rapor (PDF)
-tools/              öneri belgesi ve not defteri üreticileri
+tools/              eğitim betikleri ve not defteri üreticisi
 ```
 
 ## Kaynak

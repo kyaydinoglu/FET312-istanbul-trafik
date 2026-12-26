@@ -1,5 +1,4 @@
 import argparse
-import csv
 import json
 import random
 import time
@@ -100,12 +99,12 @@ def save_run(tag, seed, model, log, val, extra):
     extra = {k: extra.get(k) for k in ("params", "trainable", "sec", "fraction")}
     row = {"tag": tag, "seed": seed, **extra, **{f"val_{k}": v for k, v in sorted(val.items())}}
     f = RESULTS / "val_runs.csv"
-    new = not f.exists()
-    with open(f, "a", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(row))
-        if new:
-            w.writeheader()
-        w.writerow(row)
+    rows = pd.DataFrame([row])
+    if f.exists():
+        rows = pd.concat([pd.read_csv(f), rows], ignore_index=True)
+    tmp = f.with_suffix(".tmp")
+    rows.drop_duplicates(["tag", "seed"], keep="last").to_csv(tmp, index=False)
+    tmp.replace(f)
 
 
 def main():
@@ -121,6 +120,10 @@ def main():
     tag = a.tag or a.stage
     RESULTS.mkdir(parents=True, exist_ok=True)
 
+    if (RESULTS / "TEST_USED").exists():
+        raise SystemExit("Tamamlanmış deney korunuyor. Yeni deney için FET312_RUN ayarlayın.")
+    if not 0 < a.fraction <= 1:
+        ap.error("0 < fraction <= 1 olmalı")
     tgt = Grid(TARGET.name)
     ff = free_flow(tgt, SPLITS["train"])
     if a.stage in ("pretrain", "B", "Bpart"):
@@ -156,7 +159,7 @@ def main():
             extra = {"params": count_params(model), "trainable": count_params(model, True)}
         elif a.stage == "Bpart":
             model = build_model("convlstm", cfg).to(DEV)
-            model.load_state_dict(torch.load(CKPT / f"B1_s{seed}.pt", map_location=DEV))
+            model.load_state_dict(torch.load(CKPT / f"B1_s{seed}.pt", map_location=DEV, weights_only=True))
             log = pd.read_csv(RESULTS / "history" / f"B1_s{seed}.csv").to_dict("records")
             for n, p in model.named_parameters():
                 p.requires_grad = n.startswith(("cell2.", "head."))
@@ -166,7 +169,7 @@ def main():
             extra = {"params": count_params(model), "trainable": count_params(model, True)}
         else:
             model = build_model("convlstm", cfg).to(DEV)
-            model.load_state_dict(torch.load(CKPT / f"pretrain_s{seed}.pt", map_location=DEV))
+            model.load_state_dict(torch.load(CKPT / f"pretrain_s{seed}.pt", map_location=DEV, weights_only=True))
             model.reset_head()
             for p in model.body_parameters():
                 p.requires_grad = False

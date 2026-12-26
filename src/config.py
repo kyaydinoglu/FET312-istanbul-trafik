@@ -73,6 +73,9 @@ class TrainCfg:
 
 import os
 
+if os.getenv("FET312_RUN"):
+    run = Path(os.environ["FET312_RUN"]).expanduser().resolve()
+    RESULTS, CKPT = run / "results", run / "checkpoints"
 if os.environ.get("FET312_SMOKE"):
     PROC, RESULTS, CKPT = DATA / "smoke", ROOT / "results_smoke", ROOT / "checkpoints_smoke"
     TARGET = Region("anadolu", "asia", (41.00, 41.10), (29.05, 29.25), "2024-01-01", "2024-03-01")

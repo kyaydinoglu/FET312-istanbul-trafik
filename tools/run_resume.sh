@@ -1,16 +1,18 @@
 #!/bin/bash
+set -eu
 cd "$(dirname "$0")/.."
 H='"lr": 1e-3, "hidden": 64'
 BCFG="{$H, \"b1_epochs\": 5, \"b2_epochs\": 15, \"patience\": 5, \"b2_lr_body\": 1e-4, \"b2_lr_head\": 1e-3}"
 run() {
   stage=$1; tag=$2; ck=$3; cfg=$4; shift 4
   for s in 0 1 2; do
-    if [ -f "checkpoints/${ck}_s$s.pt" ]; then echo "atlandı: ${ck}_s$s"; continue; fi
+    if [ -f "${FET312_RUN:-.}/checkpoints/${ck}_s$s.pt" ]; then echo "atlandı: ${ck}_s$s"; continue; fi
     python -m src.train --stage "$stage" --tag "$tag" --seeds $s --cfg "$cfg" "$@"
   done
 }
 run pretrain pretrain pretrain "{$H, \"pretrain_epochs\": 5, \"patience\": 5}"
 run B B B2 "$BCFG"
+run Bpart Bpart Bpart "$BCFG"
 echo B_BITTI
 run mlp mlp mlp '{"lr": 1e-3, "epochs": 20, "patience": 5}'
 run unet unet unet '{"lr": 1e-3, "epochs": 20, "patience": 5}'

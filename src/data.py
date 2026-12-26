@@ -7,11 +7,8 @@ from torch.utils.data import Dataset
 
 from .config import HORIZON, IN_STEPS, MIN_HOUR_OBS, MIN_INPUT_HOURS, PROC, RESULTS, SOURCE, SOURCE_SPLITS, SPLITS, TARGET
 
-try:
-    import holidays
-    _TR_HOL = holidays.country_holidays("TR", years=range(2020, 2026))
-except Exception:
-    _TR_HOL = {}
+import holidays
+_TR_HOL = holidays.country_holidays("TR", years=range(2020, 2026))
 
 
 class Grid:

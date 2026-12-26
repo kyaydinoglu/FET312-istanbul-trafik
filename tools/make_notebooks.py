@@ -4,36 +4,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "KadirYigitAydinoglu_20040301009_Group2_FET312"
 
-SETUP = [
-    "# Colab kurulumu: depoyu klonla, bağımlılıkları kur; veri, sonuçlar ve ağırlıklar Drive'da kalır\n",
-    "import os, sys\n",
-    "IN_COLAB = 'google.colab' in sys.modules\n",
-    "if IN_COLAB:\n",
-    "    from google.colab import drive, userdata\n",
-    "    drive.mount('/content/drive')\n",
-    "    DRV = '/content/drive/MyDrive/FET312'\n",
-    "    for d in ['data', 'results', 'checkpoints']:\n",
-    "        os.makedirs(f'{DRV}/{d}', exist_ok=True)\n",
-    "    if not os.path.exists('/content/proje'):\n",
-    "        # Depo gizliyse: Colab > Gizli anahtarlar (🔑) bölümüne GITHUB_TOKEN ekleyin (okuma izni yeterli)\n",
-    "        try:\n",
-    "            tok = 'x-access-token:' + userdata.get('GITHUB_TOKEN') + '@'\n",
-    "        except Exception:\n",
-    "            tok = ''\n",
-    "        url = f'https://{tok}github.com/kyaydinoglu/FET312-istanbul-trafik.git'\n",
-    "        !git clone -q {url} /content/proje\n",
-    "    %cd /content/proje\n",
-    "    !pip -q install -r requirements.txt\n",
-    "    for d in ['data', 'results', 'checkpoints']:\n",
-    "        if os.path.isdir(d) and not os.path.islink(d):   # depodaki küçük dosyaları Drive'a taşı\n",
-    "            !cp -rn {d}/. {DRV}/{d}/ && rm -rf {d}\n",
-    "        if not os.path.exists(d):\n",
-    "            os.symlink(f'{DRV}/{d}', d)\n",
-    "else:\n",
-    "    %cd ..\n",
-]
-
-
+SETUP = """import os, sys, subprocess
+from pathlib import Path
+if 'google.colab' in sys.modules:
+    from google.colab import drive
+    drive.mount('/content/drive')
+    root = Path('/content/drive/MyDrive/proje')
+else:
+    root = Path.cwd()
+    if root.name == 'notebooks':
+        root = root.parent
+if not (root / 'src/comparison.py').exists():
+    raise FileNotFoundError('ZIP içindeki proje klasörünü MyDrive altına çıkarın.')
+os.chdir(root)
+sys.path.insert(0, str(root))
+if 'google.colab' in sys.modules:
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'], check=True)
+run_dir = root / 'deney1'
+os.environ['FET312_RUN'] = str(run_dir)
+res = run_dir / 'results'
+res.mkdir(parents=True, exist_ok=True)
+def run(*args):
+    subprocess.run(args, check=True)
+""".splitlines(True)
 def md(*lines):
     return {"cell_type": "markdown", "metadata": {}, "source": [l + "\n" for l in lines]}
 
@@ -102,7 +95,7 @@ NB = {
         code("!bash tools/run_B.sh > results/B.log 2>&1; tail -n 2 results/B.log"),
         md("## B2: kısmi ince ayar (B1'in kaydedilmiş ağırlıklarından; gömme ve cell1 donuk)"),
         code("!bash tools/run_Bpart.sh > results/Bpart.log 2>&1; tail -n 2 results/Bpart.log"),
-        md("## Veri miktarı deneyi: hedef eğitim döneminin son %10 ve %25'i (A ve B, 3 tohum)"),
+        md("## Veri miktarı deneyi: geçerli eğitim pencerelerinin son %10 ve %25'i (A ve B, 3 tohum)"),
         code("!bash tools/run_fraction.sh > results/fraction.log 2>&1; tail -n 2 results/fraction.log"),
         md("## Öğrenme eğrileri ve doğrulama özeti"),
         code("!python -m src.plots curves A B1 Bpart B2",
@@ -110,7 +103,7 @@ NB = {
              "!python -m src.plots fraction",
              "!python -m src.evaluate --split val",
              "from IPython.display import Image, display",
-             "display(Image('results/fig_curves.png')); display(Image('results/fig_fraction.png'))",
+             "display(Image('results/fig_curves_mean.png')); display(Image('results/fig_fraction.png'))",
              "import pandas as pd; pd.read_csv('results/val_summary.csv', index_col=0)[['mae', 'rmse', 'mape', 'f1', 'params', 'trainable']]"),
     ],
     4: [
@@ -137,34 +130,34 @@ NB = {
 }
 
 
-def strip_comment(line):
-    q = None
-    for i, ch in enumerate(line):
-        if q:
-            if ch == q:
-                q = None
-        elif ch in "'\"":
-            q = ch
-        elif ch == "#":
-            return line[:i].rstrip()
-    return line
-
-
 def clean(cells):
-    out = []
-    for c in cells:
-        if c["cell_type"] != "code":
+    for i,c in enumerate(cells):
+        c["id"] = f"cell-{i}"
+        if c["cell_type"] == "markdown":
             continue
-        src = "".join(c["source"]).split("\n")
-        keep = [strip_comment(l) if l.strip() else l for l in src]
-        keep = [l for l, o in zip(keep, src) if l.strip() or not o.strip()]
-        text = "\n".join(keep).strip("\n")
-        c["source"] = [l + "\n" for l in text.split("\n")]
-        c["source"][-1] = c["source"][-1].rstrip("\n")
-        out.append(c)
-    return out
+        lines = []
+        for line in c["source"]:
+            line = line.rstrip()
+            if line.startswith("!"):
+                args = line[1:].split("#")[0].split(">")[0].split()
+                line = "run(" + ", ".join(map(repr, args)) + ")"
+                line = line.replace("'python',", "sys.executable,")
+            line = line.replace("'results/", "str(res) + '/")
+            lines.append(line)
+        c["source"] = "\n".join(lines).splitlines(True)
+    return cells
 
-
+NB[1][2:4] = [code("if not all((root / 'data/processed' / f'{side}.npz').exists() for side in ('anadolu','avrupa')):",
+                   "    run(sys.executable, '-m', 'src.download')",
+                   "    run(sys.executable, '-m', 'src.build_grid')")]
+NB[4].insert(2,code("from src.comparison import comparison",
+                   "display(comparison(root / 'results'))"))
+NB[4].insert(3,md("Kayıtlı deneyde B3, tam veride A’dan 0,028 km/sa daha düşük test MAE’si verdi. Bu fark üç tohumdaki değişime yakın. B1 ve B2’nin geride kalması, iki yaka arasında ilk katmanları da uyarlamanın yararlı olabileceğini gösteriyor. Son %10 pencerede fark 0,25’e çıktı. Hücre seçimi ve A’nın ölçekleri tüm eğitim yılına dayanıyor. ★ sütun minimumudur. B2 ve B3 sürelerine B1 dahildir.",
+                 "## Yeni deney (1–3 tamamlandıktan sonra)"))
+NB[4][4]["source"] = ["if not (res / 'TEST_USED').exists():\n"] + ["    "+l for l in NB[4][4]["source"]]
+NB[4][4]["source"][-1] = "    run(sys.executable, '-m', 'src.evaluate', '--split', 'test', '--final')\n"
+NB[4][5] = code("import pandas as pd", "display(comparison(res))")
+NB[4][-1] = md("A ve B3’ün en büyük hataları yüksek hızlarda kümeleniyor. Tek başına bu gözlem ölçüm hatasını kanıtlamaz.")
 def main():
     out = ROOT / "notebooks"
     out.mkdir(exist_ok=True)

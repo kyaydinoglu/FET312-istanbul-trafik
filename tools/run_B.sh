@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eu
 cd "$(dirname "$0")/.."
 python -m src.train --stage pretrain --seeds 0 1 2 \
   --cfg '{"lr": 1e-3, "hidden": 64, "pretrain_epochs": 5, "patience": 5}'

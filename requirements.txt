@@ -1,6 +1,7 @@
 # Python 3.10+ (Colab varsayılanı). PyTorch Colab'da hazır gelir; yerelde https://pytorch.org adresindeki komutla kurun.
 torch>=2.2
-numpy>=1.24
+numpy>=1.24,<2; platform_system == "Darwin" and platform_machine == "x86_64"
+numpy>=1.24; platform_system != "Darwin" or platform_machine != "x86_64"
 pandas>=2.0
 matplotlib>=3.7
 requests>=2.31
